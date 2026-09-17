@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Avatars are uploaded by the API (Admin SDK, bypasses rules) and served
+// via firebaseStorageDownloadTokens URLs, which also bypass rules. No
+// client SDK remains, so the bucket is locked down completely.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  # Scale to zero when idle — near-$0 at low traffic. Trade-off: page loads
+  # and the /api/* proxy can cold-start.
+  minInstances: 0
+  # maxInstances: 100
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+# Environment variables and secrets.
+env:
+  # Server-side proxy target for the /api/* rewrite (App Hosting -> API).
+  # The DIRECT Cloud Run URL, not api.keydown.io: it always has a valid
+  # cert and doesn't depend on the custom-domain cert provisioning. The
+  # API serves from its root, and the rewrite strips the /api marker.
+  # next.config bakes rewrites at build time, so BUILD availability is required.
+  - variable: API_INTERNAL_URL
+    value: https://keydown-api-3cxweq7iwa-uc.a.run.app
+    availability:
+      - BUILD
+      - RUNTIME

@@ -1,0 +1,10 @@
+# Env
+.env
+.env.local
+
+# Service account (never commit)
+service-account.json
+
+# Build output
+dist/
+coverage/

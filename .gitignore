@@ -1,0 +1,19 @@
+# System
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+
+# Turborepo
+.turbo/
+
+# Env
+*.local
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Secrets
+.secrets/

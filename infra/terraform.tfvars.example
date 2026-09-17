@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) for local plan/apply.
+
+google_oauth_client_id = "1234567890-xxxxxxxx.apps.googleusercontent.com"
+github_oauth_client_id = "Iv1.xxxxxxxxxxxxxxxx"
+
+# Optional — production error alerts are skipped when empty.
+# error_alert_email = "alerts@example.com"

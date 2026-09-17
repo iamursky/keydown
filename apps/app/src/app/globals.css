@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@theme {
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-fade-down: fade-down 0.5s ease both;
+  --animate-fade-up: fade-up 0.7s ease both;
+}
+
+@layer utilities {
+  .animation-delay-100 {
+    animation-delay: 0.1s;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 0.2s;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 0.3s;
+  }
+
+  .animation-delay-500 {
+    animation-delay: 0.5s;
+  }
+}
+
+@plugin "@tailwindcss/typography";
+
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: true;
+  color-scheme: "dark";
+
+  --color-base-100: oklch(25% 0 0);
+  --color-base-200: oklch(20% 0 0);
+  --color-base-300: oklch(15% 0 0);
+  --color-base-content: oklch(90% 0 0);
+
+  --color-accent: oklch(69.6% 0.17 162.48);
+  --color-accent-content: oklch(18% 0.05 162.48);
+
+  --color-primary: oklch(69.6% 0.17 162.48);
+  --color-primary-content: oklch(18% 0.05 162.48);
+
+  --color-secondary: oklch(69.6% 0.17 162.48 / 50%);
+  --color-secondary-content: oklch(90% 0 0);
+
+  --color-neutral: oklch(90% 0 0 / 15%);
+  --color-neutral-content: oklch(90% 0 0 / 50%);
+
+  --color-info: oklch(25% 0 0);
+  --color-info-content: oklch(90% 0 0 / 50%);
+
+  --color-success: oklch(69.6% 0.17 162.48);
+  --color-success-content: oklch(95% 0.03 162.48);
+
+  --color-warning: oklch(75% 0.17 85);
+  --color-warning-content: oklch(18% 0.05 85);
+
+  --color-error: oklch(69.6% 0.17 25);
+  --color-error-content: oklch(95% 0.03 25);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.3125rem;
+  --size-field: 0.3125rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+.btn-outline {
+  border-color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.recharts-wrapper *:focus,
+.recharts-wrapper *:focus-visible {
+  outline: none;
+}

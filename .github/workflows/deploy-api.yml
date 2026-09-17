@@ -1,0 +1,65 @@
+name: deploy-api
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: true
+
+env:
+  IMAGE: us-central1-docker.pkg.dev/keydownio/keydown/keydown-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/294686342795/locations/global/workloadIdentityPools/github/providers/github
+          service_account: deployer@keydownio.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      # No Node/pnpm on the runner — the multi-stage Dockerfile builds
+      # @keydown/schemas and @keydown/api internally from the repo root.
+      - name: Build and push
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          docker buildx build \
+            --platform linux/amd64 \
+            --file apps/api/Dockerfile \
+            --tag "$IMAGE:$SHORT_SHA" \
+            --tag "$IMAGE:latest" \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            --push \
+            .
+
+      - name: Deploy to Cloud Run
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          gcloud run deploy keydown-api \
+            --image "$IMAGE:$SHORT_SHA" \
+            --region us-central1 \
+            --project keydownio \
+            --quiet

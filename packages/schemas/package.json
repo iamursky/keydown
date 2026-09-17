@@ -1,0 +1,37 @@
+{
+  "name": "@keydown/schemas",
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "clean": "rm -rf dist",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@keydown/eslint-config": "workspace:*",
+    "@keydown/prettier-config": "workspace:*",
+    "@keydown/typescript-config": "workspace:*",
+    "@types/node": "25.5.2",
+    "eslint": "10.4.0",
+    "prettier": "3.9.4",
+    "typescript": "5.9.3"
+  }
+}
