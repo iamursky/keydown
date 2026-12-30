@@ -1,5 +1,8 @@
 export const TRAIN_NGRAM_MAX = 5;
 
+/* The hidden input that opens the on-screen keyboard on touch devices. */
+export const TRAIN_INPUT_ID = "train-input";
+
 /* How many weak n-grams a session stores and a generated text targets. */
 export const TRAIN_WEAK_NGRAMS_LIMIT = 8;
 

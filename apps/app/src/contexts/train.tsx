@@ -11,11 +11,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { useDailyStats } from "@/api/getDailyStats";
 import { useUserProfile } from "@/api/getUserProfile";
 import { DEFAULT_WORD_FREQUENCY, DEFAULT_WORDS_PER_SESSION } from "@/constants/profile";
-import { TRAIN_NGRAM_MAX } from "@/constants/train";
+import { TRAIN_INPUT_ID, TRAIN_NGRAM_MAX } from "@/constants/train";
 import { useRefState } from "@/hooks/useRefState";
 import { generateText } from "@/utils/generateText";
 import { loadPendingSessions } from "@/utils/pendingSessions";
@@ -86,6 +87,7 @@ export interface ITrainContext {
   errorChartSnapshots: TErrorChartSnapshot[];
   setErrorEvents: Dispatch<SetStateAction<TErrorChartSnapshot[]>>;
 
+  handleTextInput: (input: string) => void;
   handleFinish: () => void;
   handleReset: () => void;
   handleNewSession: () => void;
@@ -129,6 +131,7 @@ export const TrainContext = createContext<ITrainContext>({
   errorChartSnapshots: [],
   setErrorEvents: (value) => value,
 
+  handleTextInput: () => {},
   handleFinish: () => {},
   handleReset: () => {},
   handleNewSession: () => {},
@@ -149,9 +152,16 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   const [wpmChartSnapshots, setWpmChartSnapshots] = useState<TWpmChartSnapshot[]>([]);
   const [errorChartSnapshots, setErrorEvents] = useState<TErrorChartSnapshot[]>([]);
 
+  const typeRef = useRef<(key: string) => void>(() => {});
   const resetRef = useRef<() => void>(() => {});
   const finishRef = useRef<() => void>(() => {});
   const newSessionRef = useRef<() => void>(() => {});
+
+  /* One input event can carry several characters (swipe typing). Each one has
+   * to see the state left by the previous one, hence the flush per character. */
+  const handleTextInput = useCallback((input: string) => {
+    for (const char of input) flushSync(() => typeRef.current(char));
+  }, []);
 
   const handleFinish = useCallback(() => finishRef.current(), []);
   const handleReset = useCallback(() => resetRef.current(), []);
@@ -415,10 +425,19 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       }
     };
 
+    typeRef.current = (key) => handleTyping(key, stateRef.current);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      const state = stateRef.current;
       if (e.key.length > 1) return;
-      handleTyping(e.key, state);
+
+      /* Keep the character out of the hidden mobile input, or its input event
+       * would count the same key twice. Android sends no usable `key`, so its
+       * characters arrive through that input instead. */
+      const isTrainInput =
+        e.target instanceof HTMLInputElement && e.target.id === TRAIN_INPUT_ID;
+      if (isTrainInput && !e.ctrlKey && !e.metaKey) e.preventDefault();
+
+      typeRef.current(e.key);
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -499,6 +518,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       ngramSnapshots,
       setNgramSnapshots,
 
+      handleTextInput,
       handleFinish,
       handleReset,
       handleNewSession,
@@ -517,6 +537,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       wpmChartSnapshots,
       errorChartSnapshots,
       ngramSnapshots,
+      handleTextInput,
       handleFinish,
       handleReset,
       handleNewSession,
