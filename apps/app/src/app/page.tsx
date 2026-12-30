@@ -107,7 +107,7 @@ export default function MainLandingPage() {
             <StepCard
               num="1"
               title="Type naturally"
-              desc="Practice with real words from a billion-word corpus — the same language you read, write, and speak every day."
+              desc="Practice with the most common words in modern books — the same language you read, write, and speak every day."
             >
               the system will provide
               <br />
@@ -288,13 +288,12 @@ export default function MainLandingPage() {
       <Reveal as="div" className="border-base-content/30 bg-base-300 border-y py-14">
         <div className={`${w} text-center`}>
           <p className="text-base-content/50 mx-auto max-w-2xl text-base leading-relaxed">
-            Practice words come from the{" "}
-            <span className="text-base-content font-semibold">
-              Corpus of Contemporary American English
-            </span>{" "}
-            — <span className="text-primary font-semibold">1 billion words</span> across
-            fiction, magazines, newspapers, and academic texts. Not random letter soup.
-            Real language, frequency-ranked.
+            Practice words are ranked by how often they appear in{" "}
+            <span className="text-base-content font-semibold">Google Books</span> since
+            2000 — more than{" "}
+            <span className="text-primary font-semibold">200 billion words</span> of
+            fiction and non-fiction. Not random letter soup. Real language,
+            frequency-ranked.
           </p>
         </div>
       </Reveal>
