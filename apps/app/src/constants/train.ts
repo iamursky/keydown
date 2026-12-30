@@ -14,9 +14,5 @@ export const TRAIN_HISTORY_WEIGHT = 3;
 export const TRAIN_HISTORY_HALF_LIFE_DAYS = 7;
 
 /* gentext at threshold 1 picks from exactly `numberOfWords` top words, which
- * leaves nothing to choose for weak n-grams. 0.95 keeps the ~420 most common. */
+ * leaves nothing to choose for weak n-grams. 0.95 keeps the ~550 most common. */
 export const TRAIN_MAX_FREQUENCY_THRESHOLD = 0.95;
-
-/* Matches the dictionary (6000 nouns, 2000 verbs), so both lists reach equally
- * rare words at any frequency setting. */
-export const TRAIN_NOUN_VERB_RATIO = 0.75;
