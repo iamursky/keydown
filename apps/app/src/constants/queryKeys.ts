@@ -1,6 +1,7 @@
 export const queryKeys = {
   authUser: () => ["authUser"] as const,
   userProfile: () => ["userProfile"] as const,
+  allDailyStats: () => ["dailyStats"] as const,
   dailyStats: (startDate: string, endDate: string) =>
     ["dailyStats", startDate, endDate] as const,
   sessionsByDateRange: (startDate: string, endDate: string) =>

@@ -58,7 +58,7 @@ Useful commands:
 pnpm build        # build everything
 pnpm typecheck    # type-check all packages
 pnpm lint         # lint all packages
-pnpm test         # run the API test suite (vitest)
+pnpm test         # run the test suites (vitest)
 pnpm --filter @keydown/<name> <script>   # run a script in one package
 ```
 
