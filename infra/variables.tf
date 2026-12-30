@@ -19,7 +19,7 @@ variable "app_origin" {
 variable "github_repo" {
   description = "GitHub repository allowed to authenticate via WIF."
   type        = string
-  default     = "keydownio/keydown"
+  default     = "iamursky/keydown"
 }
 
 variable "sa_names" {
