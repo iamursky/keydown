@@ -4,7 +4,7 @@
 
 Please do **not** open a public issue for security problems.
 
-Report vulnerabilities privately through [GitHub's private vulnerability reporting](https://github.com/keydownio/keydown/security/advisories/new), or e-mail [support@keydown.io](mailto:support@keydown.io) with "Security" in the subject.
+Report vulnerabilities privately through [GitHub's private vulnerability reporting](https://github.com/iamursky/keydown/security/advisories/new), or e-mail [support@keydown.io](mailto:support@keydown.io) with "Security" in the subject.
 
 Please include:
 
