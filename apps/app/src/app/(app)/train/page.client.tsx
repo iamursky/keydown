@@ -2,7 +2,7 @@
 
 import type { TSessionStats } from "@/types/stats";
 import type { IAuthUser } from "@keydown/schemas";
-import type { FC } from "react";
+import type { FC, InputEvent } from "react";
 
 import { clsx } from "clsx";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import { HotkeyButton } from "@/components/HotkeyButton";
 import { LegalFooter } from "@/components/LegalFooter";
 import { DEFAULT_HIGHLIGHT_ERRORS, DEFAULT_WORDS_PER_SESSION } from "@/constants/profile";
 import { queryKeys } from "@/constants/queryKeys";
+import { TRAIN_INPUT_ID } from "@/constants/train";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
 import { useTrain } from "@/contexts/train";
@@ -24,6 +25,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useIsKeyboardOpen } from "@/hooks/useIsKeyboardOpen";
 import { useRefState } from "@/hooks/useRefState";
 import { generateSessionId } from "@/utils/generateSessionId";
+import { getAddedText } from "@/utils/getAddedText";
 import { logError } from "@/utils/logError";
 import { median } from "@/utils/median";
 import { notify } from "@/utils/notify";
@@ -50,6 +52,7 @@ export const CSRTrainerPage: FC = () => {
     computeCurrentNgrams,
     handleFinish,
     handleReset,
+    handleTextInput,
   } = useTrain();
 
   const router = useRouter();
@@ -65,6 +68,20 @@ export const CSRTrainerPage: FC = () => {
   const isKeyboardOpen = useIsKeyboardOpen();
 
   const hiddenInputRef = useRef<HTMLInputElement>(null);
+  const previousInputRef = useRef<string>("");
+
+  /* Android keyboards rewrite the whole word on every tap, so only the part
+   * added since the last event is new. The value is kept only while a word is
+   * being composed: clearing it earlier would break the composition. */
+  const handleHiddenInput = (e: InputEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const added = getAddedText(previousInputRef.current, input.value);
+
+    if (!e.nativeEvent.isComposing || input.value.endsWith(" ")) input.value = "";
+    previousInputRef.current = input.value;
+
+    handleTextInput(added);
+  };
 
   //#region Reset session on page load
   const resetRef = useRefState(handleReset);
@@ -238,10 +255,14 @@ export const CSRTrainerPage: FC = () => {
           {!isDesktop && (
             <input
               ref={hiddenInputRef}
+              id={TRAIN_INPUT_ID}
               className="pointer-events-none absolute h-0 w-0 opacity-0"
-              onInput={(e) => {
-                (e.target as HTMLInputElement).value = "";
-              }}
+              aria-label="Typing input"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              onInput={handleHiddenInput}
             />
           )}
           <p
