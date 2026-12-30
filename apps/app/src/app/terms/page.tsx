@@ -5,7 +5,7 @@ export default function TermsPage() {
     <div className="prose prose-base lg:prose-xl mx-auto w-full max-w-3xl px-4 py-12">
       <h1>Terms of Service</h1>
       <p>
-        <em>Last updated: September 16, 2026</em>
+        <em>Last updated: December 30, 2026</em>
       </p>
 
       <p>
@@ -86,9 +86,9 @@ export default function TermsPage() {
 
       <h2>5. Leaderboard and Public Data</h2>
       <p>
-        If you participate in the global leaderboard, your display name and typing
-        performance metrics (such as improvement score) will be visible to other users.
-        You can opt out of the leaderboard in your account settings.
+        You are not on the leaderboard unless you join it. If you do, your display name
+        and typing performance metrics (improvement, speed, and number of sessions) are
+        visible to anyone. You can leave at any time in your account settings.
       </p>
 
       <h2>6. Availability and Changes</h2>

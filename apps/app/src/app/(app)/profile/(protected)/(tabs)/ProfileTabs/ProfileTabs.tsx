@@ -4,7 +4,12 @@ import type { ITab } from "@/components/Tabs";
 import type { FC } from "react";
 
 import { useSelectedLayoutSegment } from "next/navigation";
-import { IconLogout, IconSettingsFilled, IconTimeline } from "@tabler/icons-react";
+import {
+  IconLogout,
+  IconSettingsFilled,
+  IconTimeline,
+  IconTrophy,
+} from "@tabler/icons-react";
 
 import { Tabs } from "@/components/Tabs";
 
@@ -26,6 +31,12 @@ export const LEFT_TABS: ITab[] = [
     label: "Statistics",
     icon: IconTimeline,
     href: "/profile/statistics",
+  },
+  {
+    id: "leaderboard",
+    label: "Leaderboard",
+    icon: IconTrophy,
+    href: "/leaderboard",
   },
   {
     id: "settings",

@@ -6,11 +6,15 @@ import { Body, Controller, Get, HttpCode, Patch } from "@nestjs/common";
 import { ApiError } from "../common/api-error.js";
 import { CurrentUser, type IAuthContext } from "../common/current-user.decorator.js";
 import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
+import { LeaderboardService } from "../leaderboard/leaderboard.service.js";
 import { UsersRepository } from "./users.repository.js";
 
 @Controller("profile")
 export class UsersController {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly leaderboard: LeaderboardService,
+  ) {}
 
   @Get()
   async getProfile(@CurrentUser() ctx: IAuthContext): Promise<TUserProfile> {
@@ -33,6 +37,8 @@ export class UsersController {
     body: TUpdateProfile,
   ): Promise<TUserProfile> {
     await this.users.updateProfile(ctx.uid, body);
+
+    if (body.showOnLeaderboard !== undefined) await this.leaderboard.refresh(ctx.uid);
 
     const profile = await this.users.get(ctx.uid);
 

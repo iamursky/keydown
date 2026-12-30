@@ -1,7 +1,7 @@
 import type { ISkeletonTab } from "@/components/Tabs/TabsSkeleton";
 import type { FC } from "react";
 
-import { IconSettingsFilled, IconTimeline } from "@tabler/icons-react";
+import { IconSettingsFilled, IconTimeline, IconTrophy } from "@tabler/icons-react";
 
 import { TabsSkeleton } from "@/components/Tabs";
 
@@ -15,6 +15,10 @@ const LEFT_TABS: ISkeletonTab[] = [
   {
     label: "Statistics",
     icon: IconTimeline,
+  },
+  {
+    label: "Leaderboard",
+    icon: IconTrophy,
   },
   {
     label: "Settings",

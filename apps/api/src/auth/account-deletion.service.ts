@@ -47,6 +47,7 @@ export class AccountDeletionService {
 
     await this.deleteLegacySubscriptionData(uid);
     await this.deleteSharedSessions(uid);
+    await this.firestore.collection("leaderboard").doc(uid).delete();
 
     await this.firestore.recursiveDelete(this.firestore.collection("users").doc(uid));
 

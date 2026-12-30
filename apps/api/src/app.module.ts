@@ -10,6 +10,7 @@ import { DataModule } from "./data/data.module.js";
 import { FeedbackModule } from "./feedback/feedback.module.js";
 import { FirebaseModule } from "./firebase/firebase.module.js";
 import { HealthController } from "./health/health.controller.js";
+import { LeaderboardModule } from "./leaderboard/leaderboard.module.js";
 import { SessionsModule } from "./sessions/sessions.module.js";
 import { SharedSessionsModule } from "./shared-sessions/shared-sessions.module.js";
 import { StatsModule } from "./stats/stats.module.js";
@@ -31,6 +32,7 @@ import { UsersModule } from "./users/users.module.js";
     AuthModule,
     SessionsModule,
     StatsModule,
+    LeaderboardModule,
     SharedSessionsModule,
     DataModule,
     AvatarModule,

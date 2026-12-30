@@ -7,9 +7,11 @@ import {
   IconArrowDown,
   IconChartBar,
   IconDownload,
+  IconFlame,
   IconLayoutGrid,
   IconShare,
   IconTrendingUp,
+  IconTrophy,
 } from "@tabler/icons-react";
 
 import { SOURCE_CODE_URL } from "@/constants/links";
@@ -46,6 +48,9 @@ export default function MainLandingPage() {
             </Link>
             <Link href="#features" className="btn btn-ghost btn-sm text-base-content">
               Features
+            </Link>
+            <Link href="/leaderboard" className="btn btn-ghost btn-sm text-base-content">
+              Leaderboard
             </Link>
             <Link href="/train" className="btn btn-primary btn-sm ml-2 font-semibold">
               Start typing
@@ -259,6 +264,16 @@ export default function MainLandingPage() {
               icon={<IconChartBar size={22} />}
               title="Session & weekly stats"
               desc="WPM, accuracy, error distribution — per session and across your week. See progress at a glance."
+            />
+            <FeatureCard
+              icon={<IconFlame size={22} />}
+              title="Daily streaks"
+              desc="One session a day keeps your streak alive. See how many days in a row you have practiced."
+            />
+            <FeatureCard
+              icon={<IconTrophy size={22} />}
+              title="Leaderboard of improvement"
+              desc="Ranked by how much faster you got this week, not by raw speed. Join only if you want to."
             />
             <FeatureCard
               icon={<IconShare size={22} />}
