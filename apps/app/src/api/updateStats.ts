@@ -1,8 +1,9 @@
 import type { TSessionStats } from "@/types/stats";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { mutationKeys } from "@/constants/mutationKeys";
+import { queryKeys } from "@/constants/queryKeys";
 import { useAuth } from "@/contexts/auth";
 import { logError } from "@/utils/logError";
 
@@ -40,6 +41,7 @@ export async function updateStats(data: TSessionStats): Promise<string> {
 
 export function useUpdateStats() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: mutationKeys.updateStats,
@@ -47,6 +49,10 @@ export function useUpdateStats() {
       if (!user) return null;
 
       return updateStats(data);
+    },
+    onSuccess: () => {
+      /* Not awaited: a slow refetch must not delay the redirect to results. */
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allDailyStats() });
     },
   });
 }

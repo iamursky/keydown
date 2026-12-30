@@ -12,11 +12,15 @@ import {
   useState,
 } from "react";
 
+import { useDailyStats } from "@/api/getDailyStats";
 import { useUserProfile } from "@/api/getUserProfile";
 import { DEFAULT_WORD_FREQUENCY, DEFAULT_WORDS_PER_SESSION } from "@/constants/profile";
 import { TRAIN_NGRAM_MAX } from "@/constants/train";
 import { useRefState } from "@/hooks/useRefState";
 import { generateText } from "@/utils/generateText";
+import { loadPendingSessions } from "@/utils/pendingSessions";
+import { periodDateRange } from "@/utils/periodDateRange";
+import { getSessionWeakNgrams, getTargetNgrams } from "@/utils/weakNgrams";
 
 type TWordSnapshot = {
   word: string;
@@ -166,8 +170,14 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
 
   // ─── Settings ──────────────────────────────────────────────────────────────
 
+  const [historyStartDate, historyEndDate] = periodDateRange("month");
+  const historyStats = useDailyStats({
+    startDate: historyStartDate,
+    endDate: historyEndDate,
+  });
+
   const textSettingsRef = useRefState({ wordFrequency, wordsPerSession });
-  const ngramSnapshotsRef = useRefState(ngramSnapshots);
+  const historyDaysRef = useRefState(historyStats.data);
 
   useEffect(() => {
     resetRef.current();
@@ -203,7 +213,11 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       generateText({
         ...textSettingsRef.current,
         excludeWords: Array.from(typedWordsRef.current),
-        ngrams: buildNgramPriority(ngramSnapshotsRef.current, ngramStatsRef.current),
+        ngrams: getTargetNgrams(ngramStatsRef.current, {
+          days: historyDaysRef.current ?? [],
+          sessions: loadPendingSessions(),
+          now: Date.now(),
+        }),
       });
 
     const resetNgramTracking = () => {
@@ -233,12 +247,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
     };
 
     const finishSession = () => {
-      const ngrams = Array.from(ngramStatsRef.current.entries())
-        .filter(([, v]) => v.errors > 0)
-        .map(([ngram]) => ({ ngram }))
-        .slice(0, 8);
-
-      setNgramSnapshots(ngrams);
+      setNgramSnapshots(toNgramSnapshots(ngramStatsRef.current));
       setStartTime(null);
     };
 
@@ -414,7 +423,20 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [textSettingsRef, stateRef, ngramSnapshotsRef]);
+  }, [textSettingsRef, stateRef, historyDaysRef]);
+
+  // ─── Late history ──────────────────────────────────────────────────────────
+
+  /* The first text is generated before the history arrives. Replace it once
+   * the history is known, but never under a user who has started typing. */
+  useEffect(() => {
+    if (!historyStats.data) return;
+
+    const { charIndex, startTime, totalWords } = stateRef.current;
+    if (startTime !== null || charIndex > 0 || totalWords > 0) return;
+
+    resetRef.current();
+  }, [historyStats.data, stateRef]);
 
   // ─── Timer ─────────────────────────────────────────────────────────────────
 
@@ -435,11 +457,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [startTime, stateRef]);
 
   const computeCurrentNgrams = useCallback(
-    (): TNgramSnapshot[] =>
-      Array.from(ngramStatsRef.current.entries())
-        .filter(([, v]) => v.errors > 0)
-        .map(([ngram]) => ({ ngram }))
-        .slice(0, 8),
+    (): TNgramSnapshot[] => toNgramSnapshots(ngramStatsRef.current),
     [],
   );
 
@@ -513,23 +531,6 @@ export function useTrain() {
   return useContext(TrainContext);
 }
 
-function buildNgramPriority(
-  snapshots: TNgramSnapshot[],
-  statsMap: Map<string, TNgramStats>,
-): string[] {
-  const scores = new Map<string, number>();
-
-  snapshots.forEach((s, i) => {
-    scores.set(s.ngram, snapshots.length - i);
-  });
-
-  for (const [ngram, stats] of statsMap.entries()) {
-    if (stats.errors > 0) {
-      scores.set(ngram, (scores.get(ngram) ?? 0) + stats.errors);
-    }
-  }
-
-  return Array.from(scores.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([ngram]) => ngram);
+function toNgramSnapshots(stats: Map<string, TNgramStats>): TNgramSnapshot[] {
+  return getSessionWeakNgrams(stats).map((ngram) => ({ ngram }));
 }
