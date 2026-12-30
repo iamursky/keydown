@@ -7,8 +7,8 @@ import {
   IconArrowDown,
   IconChartBar,
   IconDownload,
-  IconFlame,
   IconLayoutGrid,
+  IconShare,
   IconTrendingUp,
 } from "@tabler/icons-react";
 
@@ -261,9 +261,9 @@ export default function MainLandingPage() {
               desc="WPM, accuracy, error distribution — per session and across your week. See progress at a glance."
             />
             <FeatureCard
-              icon={<IconFlame size={22} />}
-              title="Streaks & leaderboard"
-              desc="Track your daily streaks and compete on an improvement-based leaderboard — not raw speed, actual growth."
+              icon={<IconShare size={22} />}
+              title="Shareable sessions"
+              desc="Publish a read-only link to any session and show your speed, accuracy, and heatmap to anyone."
             />
             <FeatureCard
               icon={<IconLayoutGrid size={22} />}
