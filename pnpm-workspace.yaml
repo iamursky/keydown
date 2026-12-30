@@ -26,3 +26,6 @@ allowBuilds:
 # version. Force one without the known dev-server vulnerabilities.
 overrides:
   vite: ^8.1.7
+
+minimumReleaseAgeExclude:
+  - gentext@1.3.0
