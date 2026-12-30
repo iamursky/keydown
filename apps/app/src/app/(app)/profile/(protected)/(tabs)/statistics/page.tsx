@@ -31,7 +31,10 @@ const StatisticsPage: NextPage = async () => {
   }
 
   if (user) {
-    const [startDate, endDate] = periodDateRange("week");
+    const [startDate, endDate] = periodDateRange(
+      "week",
+      new Date().toISOString().slice(0, 10),
+    );
 
     await Promise.all([
       queryClient.prefetchQuery({

@@ -4,9 +4,8 @@ import type { Firestore } from "firebase-admin/firestore";
 import { Inject, Injectable } from "@nestjs/common";
 
 import { FIREBASE_FIRESTORE } from "../firebase/firebase.tokens.js";
+import { getSessionDate } from "./session-date.js";
 
-/* One calendar day in milliseconds — the range end is exclusive, so the
- * whole endDate day is included (mirrors apps/app getSessionsByDateRange). */
 const DAY_MS = 86_400_000;
 
 @Injectable()
@@ -36,8 +35,11 @@ export class SessionsRepository {
   }
 
   async listByDateRange(uid: string, range: TDateRangeQuery): Promise<TSessionStats[]> {
-    const start = new Date(range.startDate).getTime();
-    const end = new Date(range.endDate).getTime() + DAY_MS;
+    /* The range is in days of the user's time zone, which can start up to a
+     * day away from the UTC ones: read one day more on both sides, then keep
+     * the sessions of the asked days. */
+    const start = new Date(range.startDate).getTime() - DAY_MS;
+    const end = new Date(range.endDate).getTime() + 2 * DAY_MS;
 
     const snapshot = await this.firestore
       .collection("users")
@@ -48,6 +50,12 @@ export class SessionsRepository {
       .orderBy("timestamp", "asc")
       .get();
 
-    return snapshot.docs.map((doc) => doc.data() as TSessionStats);
+    return snapshot.docs
+      .map((doc) => doc.data() as TSessionStats)
+      .filter((session) => {
+        const date = getSessionDate(session);
+
+        return date >= range.startDate && date <= range.endDate;
+      });
   }
 }

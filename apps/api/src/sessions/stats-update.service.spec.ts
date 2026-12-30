@@ -25,6 +25,10 @@ interface IFakeSnapshot {
   data(): Record<string, unknown> | undefined;
 }
 
+interface IFakeQueryDoc {
+  get(field: string): unknown;
+}
+
 class FakeFirestore {
   readonly store = new Map<string, Record<string, unknown>>();
   readonly writes: IWriteCall[] = [];
@@ -66,6 +70,21 @@ class FakeCollection {
   doc(id: string): FakeDoc {
     return new FakeDoc(this.root, `${this.path}/${id}`);
   }
+
+  /* Only the "all days with a date" query is used. */
+  where(): FakeCollection {
+    return this;
+  }
+
+  select(): FakeCollection {
+    return this;
+  }
+
+  get docs(): IFakeQueryDoc[] {
+    return [...this.root.store]
+      .filter(([path, data]) => path.startsWith(`${this.path}/`) && "date" in data)
+      .map(([, data]) => ({ get: (field: string) => data[field] }));
+  }
 }
 
 class FakeDoc {
@@ -86,7 +105,9 @@ class FakeDoc {
 class FakeTransaction {
   constructor(private readonly root: FakeFirestore) {}
 
-  async get(ref: FakeDoc): Promise<IFakeSnapshot> {
+  async get(ref: FakeDoc | FakeCollection): Promise<IFakeSnapshot | FakeCollection> {
+    if (ref instanceof FakeCollection) return ref;
+
     const data = this.root.store.get(ref.path);
     return { exists: data !== undefined, data: () => data };
   }
@@ -229,6 +250,49 @@ describe("StatsUpdateService.recordSession", () => {
     expect(user.data.avgAccuracy).toBe((90 * 4 + 95) / 5);
     expect(user.data.avgAccuracy).toBe(91);
     expectIncrement(user.data.totalWords, 50);
+  });
+
+  it("starts a streak with the first session", async () => {
+    const { firestore, service } = build();
+
+    await service.recordSession(UID, makeSession());
+
+    expect(lastWriteTo(firestore, USER_PATH).data.streak).toEqual({
+      current: 1,
+      longest: 1,
+      lastDate: DATE_KEY,
+    });
+  });
+
+  it("builds the streak from the history when the profile has none", async () => {
+    const { firestore, service } = build();
+    firestore.seed(`users/${UID}/statistics/2026-01-13`, { date: "2026-01-13" });
+    firestore.seed(`users/${UID}/statistics/2026-01-14`, { date: "2026-01-14" });
+    firestore.seed(ALL_TIME_PATH, { ngrams: {} });
+
+    await service.recordSession(UID, makeSession());
+
+    expect(lastWriteTo(firestore, USER_PATH).data.streak).toEqual({
+      current: 3,
+      longest: 3,
+      lastDate: DATE_KEY,
+    });
+  });
+
+  it("counts the session towards the day in the user's time zone", async () => {
+    const { firestore, service } = build();
+    firestore.seed(USER_PATH, {
+      streak: { current: 4, longest: 9, lastDate: "2026-01-15" },
+    });
+
+    await service.recordSession(UID, makeSession({ localDate: "2026-01-16" }));
+
+    expect(writesTo(firestore, `users/${UID}/statistics/2026-01-16`)).toHaveLength(1);
+    expect(lastWriteTo(firestore, USER_PATH).data.streak).toEqual({
+      current: 5,
+      longest: 9,
+      lastDate: "2026-01-16",
+    });
   });
 
   it("starts averages from the session values when the user doc does not exist", async () => {

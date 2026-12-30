@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getDailyStats } from "@/api/getDailyStats";
 import { queryKeys } from "@/constants/queryKeys";
 import { useAuth } from "@/contexts/auth";
+import { useToday } from "@/hooks/useToday";
 import { periodDateRange } from "@/utils/periodDateRange";
 
 export type TStatsPeriod = "week" | "month" | "year";
@@ -33,19 +34,23 @@ export const StatsProvider: FC<IStatsProviderProps> = ({
   const { user } = useAuth();
 
   const [period, setPeriod] = useState<TStatsPeriod>(initialPeriod);
-  const [startDate, endDate] = useMemo(() => periodDateRange(period), [period]);
+  const today = useToday();
+  const [startDate, endDate] = useMemo(
+    () => periodDateRange(period, today),
+    [period, today],
+  );
 
   useEffect(() => {
     if (!user) return;
 
     for (const p of ["month", "year"] as TStatsPeriod[]) {
-      const [startDate, endDate] = periodDateRange(p);
+      const [startDate, endDate] = periodDateRange(p, today);
       queryClient.prefetchQuery({
         queryKey: queryKeys.dailyStats(startDate, endDate),
         queryFn: () => getDailyStats(user.uid, { startDate, endDate }),
       });
     }
-  }, [user, queryClient]);
+  }, [user, queryClient, today]);
 
   const value = useMemo(
     () => ({ period, setPeriod, startDate, endDate }),

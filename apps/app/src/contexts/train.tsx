@@ -18,6 +18,7 @@ import { useUserProfile } from "@/api/getUserProfile";
 import { DEFAULT_WORD_FREQUENCY, DEFAULT_WORDS_PER_SESSION } from "@/constants/profile";
 import { TRAIN_INPUT_ID, TRAIN_NGRAM_MAX } from "@/constants/train";
 import { useRefState } from "@/hooks/useRefState";
+import { useToday } from "@/hooks/useToday";
 import { generateText } from "@/utils/generateText";
 import { loadPendingSessions } from "@/utils/pendingSessions";
 import { periodDateRange } from "@/utils/periodDateRange";
@@ -180,7 +181,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
 
   // ─── Settings ──────────────────────────────────────────────────────────────
 
-  const [historyStartDate, historyEndDate] = periodDateRange("month");
+  const [historyStartDate, historyEndDate] = periodDateRange("month", useToday());
   const historyStats = useDailyStats({
     startDate: historyStartDate,
     endDate: historyEndDate,

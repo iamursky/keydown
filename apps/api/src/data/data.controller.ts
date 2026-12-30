@@ -13,6 +13,7 @@ import { Body, Controller, Get, HttpCode, Inject, Post } from "@nestjs/common";
 import { CurrentUser, type IAuthContext } from "../common/current-user.decorator.js";
 import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
 import { FIREBASE_FIRESTORE } from "../firebase/firebase.tokens.js";
+import { buildStreak } from "../sessions/streak.js";
 
 /* Firestore caps a WriteBatch at 500 operations. */
 const MAX_BATCH_WRITES = 500;
@@ -67,7 +68,19 @@ export class DataController {
       await batch.commit();
     }
 
+    await this.rebuildStreak(ctx.uid);
+
     return { ok: true };
+  }
+
+  /* Imported days can fill the gaps between the known ones. */
+  private async rebuildStreak(uid: string): Promise<void> {
+    const days = await this.getAllDailyStats(uid);
+    const streak = buildStreak(days.map((day) => day.date));
+
+    if (!streak) return;
+
+    await this.firestore.collection("users").doc(uid).set({ streak }, { merge: true });
   }
 
   private async getAllSessions(uid: string): Promise<TSessionStats[]> {

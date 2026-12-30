@@ -34,7 +34,7 @@ The browser never talks to Firebase directly: the frontend calls the API through
 You need Node 24+, pnpm 11 (`corepack enable`), and a Firebase project of your own with Authentication, Firestore, and Storage enabled.
 
 ```bash
-git clone https://github.com/keydownio/keydown.git
+git clone https://github.com/iamursky/keydown.git
 cd keydown
 pnpm install
 cp apps/api/.env.example apps/api/.env.local

@@ -3,6 +3,9 @@ import { z } from "zod";
 export const SessionStatsSchema = z.object({
   id: z.string(),
   timestamp: z.number(),
+  /* The calendar day of the session in the user's time zone. Older sessions
+   * don't have it and count towards the UTC day of the timestamp. */
+  localDate: z.iso.date().optional(),
   totalWords: z.number(),
   totalKeystrokes: z.number(),
   correctKeystrokes: z.number(),

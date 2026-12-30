@@ -26,6 +26,7 @@ import { useIsKeyboardOpen } from "@/hooks/useIsKeyboardOpen";
 import { useRefState } from "@/hooks/useRefState";
 import { generateSessionId } from "@/utils/generateSessionId";
 import { getAddedText } from "@/utils/getAddedText";
+import { getLocalDate } from "@/utils/localDate";
 import { logError } from "@/utils/logError";
 import { median } from "@/utils/median";
 import { notify } from "@/utils/notify";
@@ -162,6 +163,7 @@ export const CSRTrainerPage: FC = () => {
     const sessionData: TSessionStats = {
       id: sessionId,
       timestamp: Date.now(),
+      localDate: getLocalDate(),
       duration: state.elapsed,
       wpm,
       accuracy,
