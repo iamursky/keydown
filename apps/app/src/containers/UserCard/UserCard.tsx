@@ -5,6 +5,7 @@ import type { FC } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { StreakBadge } from "@/containers/StreakBadge";
 import { useAuth } from "@/contexts/auth";
 import { getUserInitials } from "@/utils/getUserInitials";
 import { getUserName } from "@/utils/getUserName";
@@ -43,6 +44,7 @@ export const UserCard: FC = () => {
           <p className="font-bold">{getUserName(user)}</p>
           <p className="text-base-content/50 text-xs">{user.email}</p>
         </div>
+        <StreakBadge />
       </div>
     </Link>
   ) : (

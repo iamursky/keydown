@@ -53,6 +53,7 @@ export function useUpdateStats() {
     onSuccess: () => {
       /* Not awaited: a slow refetch must not delay the redirect to results. */
       void queryClient.invalidateQueries({ queryKey: queryKeys.allDailyStats() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.userProfile() });
     },
   });
 }

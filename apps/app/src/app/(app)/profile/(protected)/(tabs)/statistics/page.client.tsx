@@ -16,6 +16,7 @@ import { SpeedVsAccuracyCard } from "@/components/SpeedVsAccuracyCard";
 import { DEFAULT_ACCURACY_GOAL, DEFAULT_WPM_GOAL } from "@/constants/profile";
 import { GoalsCard } from "@/containers/GoalsCard";
 import { PreferencesCard } from "@/containers/PreferencesCard";
+import { StreakCard } from "@/containers/StreakCard";
 import { useStats } from "@/contexts/stats";
 
 const TOP_N_NGRAMS = 8;
@@ -200,6 +201,8 @@ export const CSRStatisticsPage: FC = () => {
         <GoalsCard />
         <PreferencesCard />
       </div>
+
+      <StreakCard />
 
       <AggregateStatsCard
         loading={dailyStats.isPending}

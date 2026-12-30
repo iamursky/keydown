@@ -27,6 +27,7 @@ import { StatsCard } from "@/components/StatsCard";
 import { DEFAULT_ACCURACY_GOAL, DEFAULT_WPM_GOAL } from "@/constants/profile";
 import { GoalsCard } from "@/containers/GoalsCard";
 import { PreferencesCard } from "@/containers/PreferencesCard";
+import { StreakCard } from "@/containers/StreakCard";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -92,6 +93,8 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
             wpmGoal={wpmGoal}
             accuracyGoal={accuracyGoal}
           />
+
+          <StreakCard />
 
           <PerformanceCard
             wpmChartSnapshots={session?.wpmChartSnapshots ?? []}
