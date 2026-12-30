@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export const StreakSchema = z.object({
+  /** Days in a row up to `lastDate`. Over once a full day is skipped. */
+  current: z.number(),
+  longest: z.number(),
+  /** The last day with a session, YYYY-MM-DD. */
+  lastDate: z.string(),
+});
+
+export type TStreak = z.infer<typeof StreakSchema>;
+
 export const UserProfileSchema = z.object({
   uid: z.string(),
   email: z.email(),
@@ -14,6 +24,9 @@ export const UserProfileSchema = z.object({
   totalWords: z.number(),
   avgWpm: z.number(),
   avgAccuracy: z.number(),
+
+  /* Missing until the first session recorded since streaks exist. */
+  streak: StreakSchema.optional(),
 });
 
 export type TUserProfile = z.infer<typeof UserProfileSchema>;

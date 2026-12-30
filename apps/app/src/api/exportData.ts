@@ -78,7 +78,7 @@ function buildCSV(sessions: TSessionStats[], dailyStats: TDailyStats[]): string 
 
   const sessionRows = sessions.map((s) => [
     s.id,
-    new Date(s.timestamp).toISOString().slice(0, 10),
+    s.localDate ?? new Date(s.timestamp).toISOString().slice(0, 10),
     s.wpm,
     s.accuracy.toFixed(2),
     s.totalWords,

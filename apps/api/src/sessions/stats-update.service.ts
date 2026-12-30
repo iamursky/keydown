@@ -1,10 +1,12 @@
-import type { TNgramEntry, TSessionStats, TUserProfile } from "@keydown/schemas";
-import type { Firestore } from "firebase-admin/firestore";
+import type { TNgramEntry, TSessionStats, TStreak, TUserProfile } from "@keydown/schemas";
+import type { CollectionReference, Firestore, Transaction } from "firebase-admin/firestore";
 
 import { Inject, Injectable } from "@nestjs/common";
 import { FieldValue } from "firebase-admin/firestore";
 
 import { FIREBASE_FIRESTORE } from "../firebase/firebase.tokens.js";
+import { getSessionDate } from "./session-date.js";
+import { buildStreak, extendStreak } from "./streak.js";
 
 type TNgramMap = Record<string, TNgramEntry>;
 
@@ -15,11 +17,11 @@ export class StatsUpdateService {
   /**
    * Ported 1:1 from apps/app/src/api/updateStats.ts. The session doc write
    * runs in parallel with a transaction that increments the daily aggregate,
-   * merges the ngram maps (all-time + daily) via read-modify-write and
-   * recomputes the user's rolling averages.
+   * merges the ngram maps (all-time + daily) via read-modify-write,
+   * recomputes the user's rolling averages and moves the streak.
    */
   async recordSession(uid: string, session: TSessionStats): Promise<void> {
-    const dateKey = toDateKey(session.timestamp);
+    const dateKey = getSessionDate(session);
 
     const userRef = this.firestore.collection("users").doc(uid);
     const sessionRef = userRef.collection("sessions").doc(session.id);
@@ -34,6 +36,16 @@ export class StatsUpdateService {
         tx.get(dailyRef),
         tx.get(userRef),
       ]);
+
+      const userData = (userSnap.data() ?? {}) as Partial<TUserProfile>;
+
+      /* A transaction must finish all reads before the first write. */
+      const streak = await getNextStreak(
+        tx,
+        userRef.collection("statistics"),
+        userData.streak,
+        dateKey,
+      );
 
       const dailyUpdate: Record<string, unknown> = {
         id: dateKey,
@@ -71,7 +83,6 @@ export class StatsUpdateService {
 
       tx.set(dailyRef, dailyUpdate, { merge: true });
 
-      const userData = (userSnap.data() ?? {}) as Partial<TUserProfile>;
       const oldSessions = userData.totalSessions ?? 0;
       const oldAvgWpm = userData.avgWpm ?? 0;
       const oldAvgAccuracy = userData.avgAccuracy ?? 0;
@@ -84,6 +95,7 @@ export class StatsUpdateService {
           totalWords: FieldValue.increment(session.totalWords),
           avgWpm: (oldAvgWpm * oldSessions + session.wpm) / newSessions,
           avgAccuracy: (oldAvgAccuracy * oldSessions + session.accuracy) / newSessions,
+          streak,
         },
         { merge: true },
       );
@@ -93,6 +105,19 @@ export class StatsUpdateService {
   }
 }
 
-function toDateKey(timestamp: number): string {
-  return new Date(timestamp).toISOString().slice(0, 10);
+async function getNextStreak(
+  tx: Transaction,
+  statistics: CollectionReference,
+  streak: TStreak | undefined,
+  date: string,
+): Promise<TStreak> {
+  const extended = streak && extendStreak(streak, date);
+
+  if (extended) return extended;
+
+  /* `date >= ""` skips the special "ngrams" doc, which has no date. */
+  const days = await tx.get(statistics.where("date", ">=", "").select("date"));
+  const dates = days.docs.map((doc) => doc.get("date") as string);
+
+  return buildStreak([...dates, date]) ?? { current: 1, longest: 1, lastDate: date };
 }
