@@ -83,14 +83,17 @@ resource "google_storage_bucket_iam_member" "terraform_firebase_bucket" {
 # ─── tf-planner (CI plan on PRs, read-only) ─────────────────────────────────
 # viewer alone can't refresh everything: WIF pools/providers need
 # workloadIdentityPoolViewer, bucket IAM bindings need
-# storage.buckets.getIamPolicy (securityReviewer). The PR plan job also
-# runs with -lock=false — objectViewer on the state bucket can't create
-# lock files, and a read-only plan doesn't need to.
+# storage.buckets.getIamPolicy (securityReviewer), and the bucket calls are
+# billed to the project, which needs serviceusage.services.use
+# (serviceUsageConsumer). The PR plan job also runs with -lock=false —
+# objectViewer on the state bucket can't create lock files, and a read-only
+# plan doesn't need to.
 resource "google_project_iam_member" "tf_planner" {
   for_each = toset([
     "roles/viewer",
     "roles/iam.workloadIdentityPoolViewer",
     "roles/iam.securityReviewer",
+    "roles/serviceusage.serviceUsageConsumer",
   ])
 
   project = local.project
