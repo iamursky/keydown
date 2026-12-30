@@ -19,6 +19,8 @@ export const UserProfileSchema = z.object({
   wordFrequency: z.number(),
   wordsPerSession: z.number(),
   preferHighlightErrors: z.boolean(),
+  /* Off until the user joins: the leaderboard is public. */
+  showOnLeaderboard: z.boolean().optional(),
 
   totalSessions: z.number(),
   totalWords: z.number(),
@@ -42,6 +44,7 @@ export const UpdateProfileSchema = z
     wordFrequency: z.number().min(0).max(1),
     wordsPerSession: z.number().min(1),
     preferHighlightErrors: z.boolean(),
+    showOnLeaderboard: z.boolean(),
   })
   .partial();
 

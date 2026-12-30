@@ -54,6 +54,7 @@ export function useUpdateStats() {
       /* Not awaited: a slow refetch must not delay the redirect to results. */
       void queryClient.invalidateQueries({ queryKey: queryKeys.allDailyStats() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.userProfile() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.leaderboard() });
     },
   });
 }

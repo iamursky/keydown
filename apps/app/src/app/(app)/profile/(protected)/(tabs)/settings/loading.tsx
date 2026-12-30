@@ -1,5 +1,7 @@
 import type { FC } from "react";
 
+import { LeaderboardJoinCardSkeleton } from "@/containers/LeaderboardJoinCard";
+
 import { AccountCardSkeleton } from "./AccountCard";
 import { AccountDataSkeleton } from "./AccountDataCard";
 import { EmailCardSkeleton } from "./EmailCard";
@@ -16,6 +18,7 @@ const SettingsPage: FC = () => (
     <div className="flex flex-col gap-4 lg:gap-8">
       <EmailCardSkeleton />
       <PasswordCardSkeleton />
+      <LeaderboardJoinCardSkeleton />
     </div>
   </div>
 );

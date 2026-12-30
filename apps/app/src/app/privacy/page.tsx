@@ -3,7 +3,7 @@ export default function TermsPage() {
     <div className="prose prose-base lg:prose-xl mx-auto w-full max-w-3xl px-4 py-12">
       <h1>Privacy Policy</h1>
       <p>
-        <em>Last updated: September 16, 2026</em>
+        <em>Last updated: December 30, 2026</em>
       </p>
 
       <p>
@@ -90,6 +90,10 @@ export default function TermsPage() {
             GitHub&apos;s Privacy Statement
           </a>
           .
+        </li>
+        <li>
+          <strong>Visitors of the leaderboard</strong> — only if you join it: your display
+          name, typing speed, improvement, and number of sessions this week.
         </li>
         <li>
           <strong>Law enforcement or legal authorities</strong> — if required by

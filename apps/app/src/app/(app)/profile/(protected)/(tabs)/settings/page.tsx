@@ -7,6 +7,7 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getServerAuthUser } from "@/api/getServerAuthUser";
 import { serverApiFetch } from "@/api/serverApiFetch";
 import { queryKeys } from "@/constants/queryKeys";
+import { LeaderboardJoinCard } from "@/containers/LeaderboardJoinCard";
 import { getQueryClient } from "@/utils/getQueryClient";
 
 import { AccountCard } from "./AccountCard";
@@ -49,6 +50,7 @@ const SettingsPage: NextPage = async () => {
         <div className="flex flex-col gap-4 lg:gap-8">
           <EmailCard />
           <PasswordCard />
+          <LeaderboardJoinCard />
         </div>
       </div>
     </HydrationBoundary>
