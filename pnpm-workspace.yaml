@@ -21,3 +21,8 @@ allowBuilds:
   protobufjs: true
   sharp: true
   unrs-resolver: true
+
+# Dev-only: vitest accepts any vite 8, but the resolver keeps the locked
+# version. Force one without the known dev-server vulnerabilities.
+overrides:
+  vite: ^8.1.7
