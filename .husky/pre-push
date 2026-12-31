@@ -1,0 +1,4 @@
+. "$(dirname "$0")/_common.sh"
+
+# From Whiskers: no force-push to main. The pushed refs come on standard input.
+.githooks/pre-push "$@"

@@ -1,0 +1,10 @@
+{
+  "whiskers": "1.15.3",
+  "adopted": false,
+  "name": "keydown",
+  "summary": "Typing trainer for people who learn a new keyboard or layout. It adapts to the keys they miss.",
+  "platforms": ["web", "api"],
+  "stack": [],
+  "check": "pnpm check",
+  "exceptions": []
+}
