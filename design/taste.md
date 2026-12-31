@@ -12,13 +12,13 @@
 
 ## Fonts
 
-- Headings: IBM Plex Sans 600 (Claude, 2026-12-31, waiting for Ilya)
-- Text: IBM Plex Sans 400 (Claude, 2026-12-31, waiting for Ilya)
-- Monospace: IBM Plex Mono, for the text to type (Claude, 2026-12-31, waiting for Ilya)
+- Headings: IBM Plex Sans 600 (Claude; approved by Ilya, 2026-12-31)
+- Text: IBM Plex Sans 400 (Claude; approved by Ilya, 2026-12-31)
+- Monospace: IBM Plex Mono, for the text to type (Claude; approved by Ilya, 2026-12-31)
 
 ## Palette and theme
 
-- Theme: dark only, strict and flat (Claude, 2026-12-31, waiting for Ilya)
+- Theme: dark only, strict and flat (Claude; approved by Ilya, 2026-12-31)
 - Background:
 - Text:
 - Accent and what it is spent on:
