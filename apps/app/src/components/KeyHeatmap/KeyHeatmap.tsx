@@ -1,6 +1,5 @@
+import type { TKeyboardLayout } from "@keydown/schemas";
 import type { FC } from "react";
-
-export type TKeyboardLayout = "qwerty" | "colemak" | "colemak-dh" | "dvorak" | "workman";
 
 interface IKeyHeatmapProps {
   data: Record<string, number>;

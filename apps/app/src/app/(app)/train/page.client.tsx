@@ -17,6 +17,8 @@ import { HotkeyButton } from "@/components/HotkeyButton";
 import { LegalFooter } from "@/components/LegalFooter";
 import { queryKeys } from "@/constants/queryKeys";
 import { TRAIN_INPUT_ID } from "@/constants/train";
+import { LearningProgress } from "@/containers/LearningProgress";
+import { TrainKeyboard } from "@/containers/TrainKeyboard";
 import { TrainSettings } from "@/containers/TrainSettings";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
@@ -40,7 +42,8 @@ import {
 import { HotkeysListener } from "./hotkeys";
 
 export const CSRTrainerPage: FC = () => {
-  const { view, live, erase, eraseWord, getResult, reset, typeText } = useTrain();
+  const { view, live, erase, eraseWord, getResult, reset, saveLearning, typeText } =
+    useTrain();
   const { text, marks, isBlocked, isStarted, totalWords } = view;
 
   const router = useRouter();
@@ -48,13 +51,14 @@ export const CSRTrainerPage: FC = () => {
   const { user } = useAuth();
 
   const { preferences } = usePreferences();
-  const { highlightErrors, wordsPerSession } = preferences;
+  const { highlightErrors, practiceMode, showKeyboard, wordsPerSession } = preferences;
 
   const canFinish = totalWords >= wordsPerSession;
 
   const isDesktop = useIsDesktop();
   const isKeyboardOpen = useIsKeyboardOpen();
 
+  const textRef = useRef<HTMLParagraphElement>(null);
   const hiddenInputRef = useRef<HTMLInputElement>(null);
   const previousInputRef = useRef<string>("");
 
@@ -71,6 +75,21 @@ export const CSRTrainerPage: FC = () => {
     if (erased > 0) erase(erased);
     if (added) typeText(added);
   };
+
+  //#region Keep the current line in sight when the text scrolls
+  const position = marks.length;
+
+  useEffect(() => {
+    const container = textRef.current;
+    const char = container?.querySelectorAll<HTMLElement>("[data-char]")[position];
+
+    if (!container || !char) return;
+
+    const middle = char.offsetTop - (container.clientHeight - char.offsetHeight) / 2;
+
+    container.scrollTo({ top: middle, behavior: "smooth" });
+  }, [position, text]);
+  //#endregion
 
   //#region Typing on a physical keyboard
   useEffect(() => {
@@ -178,8 +197,19 @@ export const CSRTrainerPage: FC = () => {
     // session so the redirect target can read it back.
     if (user && !saved) return reset();
 
+    const newLetter = saveLearning();
+    if (newLetter) notify({ data: `New letter: ${newLetter.toUpperCase()}` });
+
     router.push(`/train/${sessionData.id}`);
-  }, [finishStateRef, getResult, queryClient, reset, router, updateStatsRef]);
+  }, [
+    finishStateRef,
+    getResult,
+    queryClient,
+    reset,
+    router,
+    saveLearning,
+    updateStatsRef,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -246,14 +276,15 @@ export const CSRTrainerPage: FC = () => {
         </header>
 
         <div
-          className={clsx("transition-opacity duration-300", {
+          className={clsx("flex flex-col gap-4 transition-opacity duration-300", {
             "invisible opacity-0": isStarted,
           })}
         >
           <TrainSettings />
+          {practiceMode === "learn" && <LearningProgress />}
         </div>
 
-        <div className="relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-6">
+        <div className="relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-4">
           {!isDesktop && (
             <input
               ref={hiddenInputRef}
@@ -268,11 +299,15 @@ export const CSRTrainerPage: FC = () => {
             />
           )}
           <p
+            ref={textRef}
             className={clsx(
-              "text-center leading-relaxed tracking-wide",
-              text.length > LONG_TEXT_LENGTH
+              "relative text-center leading-relaxed tracking-wide",
+              text.length >
+                (showKeyboard ? LONG_TEXT_LENGTH_WITH_KEYBOARD : LONG_TEXT_LENGTH)
                 ? "text-base sm:text-lg md:text-2xl"
                 : "text-xl sm:text-2xl md:text-4xl",
+              /* Leaves room for the keyboard under a long text. */
+              { "max-h-[24dvh] overflow-y-auto [scrollbar-width:none]": showKeyboard },
             )}
             onClick={() =>
               isKeyboardOpen
@@ -301,6 +336,9 @@ export const CSRTrainerPage: FC = () => {
             {live &&
               `${Math.round(live.wpm)} wpm · ${Math.floor(live.accuracy)}% · ${totalWords}/${wordsPerSession}`}
           </p>
+
+          {/* A phone has its own keyboard on the screen. */}
+          {showKeyboard && !isKeyboardOpen && <TrainKeyboard />}
         </div>
 
         <LegalFooter />
@@ -361,6 +399,7 @@ function splitByWords(text: string): ITextPart[] {
 
 /* A longer text needs a smaller font to fit on the screen. */
 const LONG_TEXT_LENGTH = 350;
+const LONG_TEXT_LENGTH_WITH_KEYBOARD = 150;
 
 async function persistSession(
   sessionData: TSessionStats,

@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  KeyboardLayoutSchema,
+  KeyboardShapeSchema,
+  LearningSchema,
+  PracticeModeSchema,
+} from "./learning.js";
+
 export const StreakSchema = z.object({
   /** Days in a row up to `lastDate`. Over once a full day is skipped. */
   current: z.number(),
@@ -29,6 +36,12 @@ export const UserProfileSchema = z.object({
   usePunctuation: z.boolean().optional(),
   useNumbers: z.boolean().optional(),
   useSymbols: z.boolean().optional(),
+
+  practiceMode: PracticeModeSchema.optional(),
+  keyboardLayout: KeyboardLayoutSchema.optional(),
+  keyboardShape: KeyboardShapeSchema.optional(),
+  showKeyboard: z.boolean().optional(),
+  learning: LearningSchema.optional(),
   /* Off until the user joins: the leaderboard is public. */
   showOnLeaderboard: z.boolean().optional(),
 
@@ -58,6 +71,11 @@ export const UpdateProfileSchema = z
     usePunctuation: z.boolean(),
     useNumbers: z.boolean(),
     useSymbols: z.boolean(),
+    practiceMode: PracticeModeSchema,
+    keyboardLayout: KeyboardLayoutSchema,
+    keyboardShape: KeyboardShapeSchema,
+    showKeyboard: z.boolean(),
+    learning: LearningSchema,
     showOnLeaderboard: z.boolean(),
   })
   .partial();

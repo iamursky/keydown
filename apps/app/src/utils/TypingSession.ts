@@ -14,6 +14,14 @@ export interface INgramStats {
   totalMs: number;
 }
 
+export interface IKeyStats {
+  /** Right on the first try. */
+  hits: number;
+  errors: number;
+  timed: number;
+  totalMs: number;
+}
+
 export interface IWpmSnapshot {
   second: number;
   wpm: number;
@@ -66,6 +74,8 @@ interface ITypingSessionOptions {
  */
 export class TypingSession {
   readonly ngramStats = new Map<string, INgramStats>();
+  /** The letters, whatever their case. */
+  readonly keyStats = new Map<string, IKeyStats>();
   readonly typedWords = new Set<string>();
 
   private readonly stopOnError: boolean;
@@ -106,6 +116,8 @@ export class TypingSession {
     /* The first right key starts the clock. Anything before it is not typing. */
     if (this.lastKeyTime === null && char !== expected) return;
 
+    const gap = this.lastKeyTime === null ? null : now - this.lastKeyTime;
+
     this.advanceClock(now);
 
     /* A letter instead of a space changes nothing: after a skipped letter the
@@ -113,6 +125,8 @@ export class TypingSession {
     if (expected === " " && char !== " ") return;
 
     this.totalKeystrokes += 1;
+
+    if (!this.mistypedIndices.has(index)) this.recordKey(expected, char, gap);
 
     if (char === expected) this.typeCorrect(char, index, now);
     else this.typeError(expected, index);
@@ -253,7 +267,33 @@ export class TypingSession {
   }
   //#endregion
 
-  //#region N-grams
+  //#region Keys and n-grams
+  private recordKey(expected: string, char: string, gap: number | null): void {
+    if (!isLetter(expected)) return;
+
+    const letter = expected.toLowerCase();
+    const stats = this.keyStats.get(letter) ?? {
+      hits: 0,
+      errors: 0,
+      timed: 0,
+      totalMs: 0,
+    };
+
+    this.keyStats.set(letter, stats);
+
+    if (char !== expected) {
+      stats.errors += 1;
+      return;
+    }
+
+    stats.hits += 1;
+
+    if (gap !== null && gap < TRAIN_MAX_PAUSE_MS) {
+      stats.timed += 1;
+      stats.totalMs += gap;
+    }
+  }
+
   private recordLetter(char: string, now: number): void {
     if (!isLetter(char)) return this.resetLetters();
 
