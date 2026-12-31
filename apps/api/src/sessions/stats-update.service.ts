@@ -63,22 +63,14 @@ export class StatsUpdateService {
         const existingAllTime = (allTimeSnap.data()?.ngrams ?? {}) as TNgramMap;
         const existingDaily = (dailySnap.data()?.ngrams ?? {}) as TNgramMap;
 
-        /* Null-prototype maps: ngram strings are user-supplied, and keys
-         * like "constructor" or "__proto__" on a plain object would read
-         * inherited members (count: NaN) or mutate the prototype. */
-        const updatedAllTime: TNgramMap = Object.assign(Object.create(null), existingAllTime);
-        const updatedDaily: TNgramMap = Object.assign(Object.create(null), existingDaily);
+        dailyUpdate.ngrams = countNgrams(existingDaily, session.ngrams);
+        tx.set(ngramRef, { ngrams: countNgrams(existingAllTime, session.ngrams) }, { merge: true });
+      }
 
-        for (const entry of session.ngrams) {
-          const allTime = updatedAllTime[entry.ngram] ?? { count: 0 };
-          updatedAllTime[entry.ngram] = { count: allTime.count + 1 };
+      if (session.slowNgrams && session.slowNgrams.length > 0) {
+        const existingSlow = (dailySnap.data()?.slowNgrams ?? {}) as TNgramMap;
 
-          const daily = updatedDaily[entry.ngram] ?? { count: 0 };
-          updatedDaily[entry.ngram] = { count: daily.count + 1 };
-        }
-
-        dailyUpdate.ngrams = { ...updatedDaily };
-        tx.set(ngramRef, { ngrams: { ...updatedAllTime } }, { merge: true });
+        dailyUpdate.slowNgrams = countNgrams(existingSlow, session.slowNgrams);
       }
 
       tx.set(dailyRef, dailyUpdate, { merge: true });
@@ -103,6 +95,23 @@ export class StatsUpdateService {
 
     await Promise.all([sessionWrite, statsUpdate]);
   }
+}
+
+interface INgram {
+  ngram: string;
+}
+
+/* The counts live in a null-prototype map: ngram strings are user-supplied,
+ * and keys like "constructor" or "__proto__" on a plain object would read
+ * inherited members (count: NaN) or mutate the prototype. */
+function countNgrams(existing: TNgramMap, ngrams: INgram[]): TNgramMap {
+  const counts: TNgramMap = Object.assign(Object.create(null), existing);
+
+  for (const { ngram } of ngrams) {
+    counts[ngram] = { count: (counts[ngram]?.count ?? 0) + 1 };
+  }
+
+  return { ...counts };
 }
 
 async function getNextStreak(

@@ -11,24 +11,24 @@ import { useCallback, useEffect, useRef } from "react";
 import { IconArrowBack } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { useUserProfile } from "@/api/getUserProfile";
 import { useUpdateStats } from "@/api/updateStats";
 import { HotkeyButton } from "@/components/HotkeyButton";
 import { LegalFooter } from "@/components/LegalFooter";
-import { DEFAULT_HIGHLIGHT_ERRORS, DEFAULT_WORDS_PER_SESSION } from "@/constants/profile";
 import { queryKeys } from "@/constants/queryKeys";
 import { TRAIN_INPUT_ID } from "@/constants/train";
+import { TrainSettings } from "@/containers/TrainSettings";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
 import { useTrain } from "@/contexts/train";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useIsKeyboardOpen } from "@/hooks/useIsKeyboardOpen";
+import { usePreferences } from "@/hooks/usePreferences";
 import { useRefState } from "@/hooks/useRefState";
 import { generateSessionId } from "@/utils/generateSessionId";
-import { getAddedText } from "@/utils/getAddedText";
+import { getTextChange } from "@/utils/getTextChange";
+import { isTextField } from "@/utils/isTextField";
 import { getLocalDate } from "@/utils/localDate";
 import { logError } from "@/utils/logError";
-import { median } from "@/utils/median";
 import { notify } from "@/utils/notify";
 import {
   appendPendingSession,
@@ -39,31 +39,17 @@ import {
 import { HotkeysListener } from "./hotkeys";
 
 export const CSRTrainerPage: FC = () => {
-  const {
-    charIndex,
-    correctKeystrokes,
-    elapsed,
-    errorChartSnapshots,
-    errorIndices,
-    text,
-    totalKeystrokes,
-    totalWords,
-    wordSnapshots,
-    wpmChartSnapshots,
-    computeCurrentNgrams,
-    handleFinish,
-    handleReset,
-    handleTextInput,
-  } = useTrain();
+  const { view, live, erase, eraseWord, getResult, reset, typeText } = useTrain();
+  const { text, marks, isBlocked, isStarted, totalWords } = view;
 
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const userProfile = useUserProfile();
-  const highlightErrors =
-    userProfile.data?.preferHighlightErrors ?? DEFAULT_HIGHLIGHT_ERRORS;
-  const wordsPerSession = userProfile.data?.wordsPerSession ?? DEFAULT_WORDS_PER_SESSION;
+  const { preferences } = usePreferences();
+  const { highlightErrors, wordsPerSession } = preferences;
+
+  const canFinish = totalWords >= wordsPerSession;
 
   const isDesktop = useIsDesktop();
   const isKeyboardOpen = useIsKeyboardOpen();
@@ -76,20 +62,50 @@ export const CSRTrainerPage: FC = () => {
    * being composed: clearing it earlier would break the composition. */
   const handleHiddenInput = (e: InputEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
-    const added = getAddedText(previousInputRef.current, input.value);
+    const { added, erased } = getTextChange(previousInputRef.current, input.value);
 
     if (!e.nativeEvent.isComposing || input.value.endsWith(" ")) input.value = "";
     previousInputRef.current = input.value;
 
-    handleTextInput(added);
+    if (erased > 0) erase(erased);
+    if (added) typeText(added);
   };
 
-  //#region Reset session on page load
-  const resetRef = useRefState(handleReset);
-
+  //#region Typing on a physical keyboard
   useEffect(() => {
-    resetRef.current();
-  }, [resetRef]);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTextField(e.target)) return;
+
+      if (e.key === "Backspace") {
+        e.preventDefault();
+
+        return e.ctrlKey || e.altKey || e.metaKey ? eraseWord() : erase();
+      }
+
+      /* Windows reports AltGr, which types symbols on many layouts, as Ctrl+Alt. */
+      const isShortcut =
+        (e.ctrlKey || e.metaKey) && !e.getModifierState("AltGraph") && !e.altKey;
+
+      if (e.key.length > 1 || isShortcut) return;
+
+      /* Stops the browser from scrolling on space or searching on "/", and
+       * keeps the character out of the hidden mobile input, whose input event
+       * would count the same key twice. Android sends no usable `key`, so its
+       * characters arrive through that input instead. */
+      e.preventDefault();
+
+      if (!e.repeat) typeText(e.key);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [erase, eraseWord, typeText]);
+  //#endregion
+
+  //#region Reset session on page load
+  useEffect(() => {
+    reset();
+  }, [reset]);
   //#endregion
 
   //#region Sync pending sessions when user logs in
@@ -132,66 +148,41 @@ export const CSRTrainerPage: FC = () => {
   //#endregion
 
   //#region Finish session: save + redirect
-  const sessionStateRef = useRefState({
-    correctKeystrokes,
-    elapsed,
-    errorChartSnapshots,
-    totalKeystrokes,
-    totalWords,
-    wordSnapshots,
-    wpmChartSnapshots,
-    wordsPerSession,
-    computeCurrentNgrams,
-    handleFinish,
-    user,
-  });
+  const isSavingRef = useRef(false);
+  const finishStateRef = useRefState({ canFinish, user });
 
   const handleFinishSession = useCallback(async () => {
-    const state = sessionStateRef.current;
+    const { canFinish, user } = finishStateRef.current;
+    const result = getResult();
 
-    if (state.totalWords < state.wordsPerSession) return;
+    if (!canFinish || !result || isSavingRef.current) return;
 
-    const ngrams = state.computeCurrentNgrams();
-    const wpm = median(state.wordSnapshots.map((s) => s.wpm));
-    const accuracy =
-      state.totalKeystrokes > 0
-        ? (state.correctKeystrokes / state.totalKeystrokes) * 100
-        : 100;
-
-    const sessionId = generateSessionId();
+    isSavingRef.current = true;
 
     const sessionData: TSessionStats = {
-      id: sessionId,
+      id: generateSessionId(),
       timestamp: Date.now(),
       localDate: getLocalDate(),
-      duration: state.elapsed,
-      wpm,
-      accuracy,
-      totalWords: state.totalWords,
-      totalKeystrokes: state.totalKeystrokes,
-      correctKeystrokes: state.correctKeystrokes,
-      ngrams,
-      wpmChartSnapshots: state.wpmChartSnapshots,
-      errorChartSnapshots: state.errorChartSnapshots,
+      ...result,
     };
-
-    state.handleFinish();
 
     queryClient.setQueryData(queryKeys.session(sessionData.id), sessionData);
 
-    const saved = await persistSession(sessionData, state.user, updateStatsRef.current);
+    const saved = await persistSession(sessionData, user, updateStatsRef.current);
+
+    isSavingRef.current = false;
 
     // For authed users the server-side prefetch enforces ownership and 404s
     // when the session is missing. Only navigate once the API has the
     // session so the redirect target can read it back.
-    if (state.user && !saved) return;
+    if (user && !saved) return reset();
 
     router.push(`/train/${sessionData.id}`);
-  }, [sessionStateRef, queryClient, router, updateStatsRef]);
+  }, [finishStateRef, getResult, queryClient, reset, router, updateStatsRef]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" || isTextField(e.target)) return;
       handleFinishSession();
     };
 
@@ -215,7 +206,7 @@ export const CSRTrainerPage: FC = () => {
           {/* Mobile session controls */}
           <div
             className={clsx("transition-opacity duration-300", {
-              "opacity-0": totalWords < wordsPerSession,
+              "invisible opacity-0": !canFinish,
               "xl:hidden": isDesktop,
             })}
           >
@@ -223,7 +214,7 @@ export const CSRTrainerPage: FC = () => {
               <button
                 className="btn btn-ghost btn-xs text-base-content/50 absolute right-[calc(100%+0.5rem)]"
                 onKeyDown={(e) => e.preventDefault()}
-                onClick={handleReset}
+                onClick={reset}
               >
                 Reset
               </button>
@@ -240,7 +231,7 @@ export const CSRTrainerPage: FC = () => {
           {/* Desktop Helpers */}
           <div
             className={clsx("hidden items-center gap-4 transition-opacity duration-300", {
-              "opacity-0": totalWords < wordsPerSession,
+              "invisible opacity-0": !canFinish,
               "xl:flex": isDesktop,
             })}
           >
@@ -253,7 +244,15 @@ export const CSRTrainerPage: FC = () => {
           </div>
         </header>
 
-        <div className="relative mx-auto flex w-full flex-1 items-center justify-center">
+        <div
+          className={clsx("transition-opacity duration-300", {
+            "invisible opacity-0": isStarted,
+          })}
+        >
+          <TrainSettings />
+        </div>
+
+        <div className="relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-6">
           {!isDesktop && (
             <input
               ref={hiddenInputRef}
@@ -279,19 +278,24 @@ export const CSRTrainerPage: FC = () => {
               <span
                 key={ci}
                 className={clsx("transition-colors duration-150", {
-                  "text-primary/35": highlightErrors
-                    ? ci < charIndex && !errorIndices.has(ci)
-                    : ci < charIndex,
-                  "text-error/35":
-                    highlightErrors && ci < charIndex && errorIndices.has(ci),
-                  "text-primary": ci === charIndex && char !== " ",
+                  "text-primary/35":
+                    ci < marks.length && (!highlightErrors || marks[ci] === "correct"),
+                  "text-error/50": highlightErrors && marks[ci] === "error",
+                  "text-warning/50": highlightErrors && marks[ci] === "fixed",
+                  "text-primary": ci === marks.length && char !== " " && !isBlocked,
+                  "text-error": ci === marks.length && isBlocked,
                   "border-primary inline-block border-b-2 align-baseline leading-none":
-                    ci === charIndex && char === " ",
+                    ci === marks.length && char === " ",
                 })}
               >
-                {ci === charIndex && char === " " ? "\u00a0" : char}
+                {ci === marks.length && char === " " ? "\u00a0" : char}
               </span>
             ))}
+          </p>
+
+          <p className="text-base-content/50 h-6 text-sm tabular-nums" aria-hidden="true">
+            {live &&
+              `${Math.round(live.wpm)} wpm · ${Math.floor(live.accuracy)}% · ${totalWords}/${wordsPerSession}`}
           </p>
         </div>
 

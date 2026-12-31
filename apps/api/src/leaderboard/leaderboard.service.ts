@@ -117,7 +117,7 @@ export class LeaderboardService {
       .collection("statistics")
       .where("date", ">=", week.baselineStartDate)
       .where("date", "<=", week.endDate)
-      .select("date", "sessionCount", "wpmSum", "accuracySum")
+      .select("date", "sessionCount", "wpmSum", "accuracySum", "totalWords", "correctKeystrokes")
       .get();
 
     return getScore(

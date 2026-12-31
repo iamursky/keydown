@@ -3,7 +3,7 @@ import type { TDailyStats } from "@/types/stats";
 import { describe, expect, it } from "vitest";
 
 import { generateText } from "./generateText";
-import { getSessionWeakNgrams, getTargetNgrams } from "./weakNgrams";
+import { getSessionWeakNgrams, getSlowNgrams, getTargetNgrams } from "./weakNgrams";
 
 const NOW = Date.UTC(2026, 0, 31);
 const NO_HISTORY = { days: [], sessions: [], now: NOW };
@@ -72,6 +72,51 @@ describe("getTargetNgrams", () => {
     ]);
   });
 });
+
+describe("getTargetNgrams with slow n-grams", () => {
+  it("targets slow pairs, but mistakes come first", () => {
+    const slow = [{ ngram: "qu", ms: 300 }];
+
+    expect(getTargetNgrams(errors({ th: 1 }), NO_HISTORY, slow)).toEqual(["th", "qu"]);
+  });
+
+  it("remembers slow pairs of past days", () => {
+    const days = [{ date: "2026-01-30", ngrams: {}, slowNgrams: { qu: { count: 1 } } }];
+
+    expect(getTargetNgrams(new Map(), { ...NO_HISTORY, days })).toEqual(["qu"]);
+  });
+});
+
+describe("getSlowNgrams", () => {
+  const usual = ["he", "in", "er", "an", "re", "on", "at", "en", "nd"];
+
+  function timings(slow: Record<string, number>): Map<string, ITiming> {
+    const all = { ...Object.fromEntries(usual.map((ngram) => [ngram, 100])), ...slow };
+
+    return new Map(
+      Object.entries(all).map(([ngram, ms]) => [ngram, { timed: 2, totalMs: ms * 2 }]),
+    );
+  }
+
+  it("returns the pairs that take much longer than usual, slowest first", () => {
+    expect(getSlowNgrams(timings({ qu: 200, xc: 300, st: 120 }))).toEqual([
+      { ngram: "xc", ms: 300 },
+      { ngram: "qu", ms: 200 },
+    ]);
+  });
+
+  it("says nothing about a pair typed once or a very short session", () => {
+    const once = timings({}).set("qu", { timed: 1, totalMs: 900 });
+
+    expect(getSlowNgrams(once)).toEqual([]);
+    expect(getSlowNgrams(new Map([["qu", { timed: 5, totalMs: 900 }]]))).toEqual([]);
+  });
+});
+
+interface ITiming {
+  timed: number;
+  totalMs: number;
+}
 
 describe("generateText", () => {
   it("fills most of the default text with words that contain weak n-grams", () => {

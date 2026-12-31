@@ -1,24 +1,19 @@
 "use client";
 
-import type { TUpdateProfile } from "@/types/profile";
 import type { FC } from "react";
 
 import {
   IconAdjustmentsHorizontalFilled,
+  IconHandStop,
   IconList,
   IconScanLetterA,
   IconTypography,
 } from "@tabler/icons-react";
 
-import { useUserProfile } from "@/api/getUserProfile";
-import { useUpdateProfile } from "@/api/updateProfile";
 import { Card } from "@/components/Card";
 import { type IMenuItem, Menu } from "@/components/Menu";
 import { Range } from "@/components/Range";
 import {
-  DEFAULT_HIGHLIGHT_ERRORS,
-  DEFAULT_WORD_FREQUENCY,
-  DEFAULT_WORDS_PER_SESSION,
   WORD_FREQUENCY_MAX,
   WORD_FREQUENCY_MIN,
   WORD_FREQUENCY_STEP,
@@ -26,41 +21,35 @@ import {
   WORDS_PER_SESSION_MIN,
   WORDS_PER_SESSION_STEP,
 } from "@/constants/profile";
-import { useAuth } from "@/contexts/auth";
+import { usePreferences } from "@/hooks/usePreferences";
 import { useServerState } from "@/hooks/useServerState";
 
 export const PreferencesCard: FC = () => {
-  const userProfile = useUserProfile();
-  const updateUserProfile = useUpdateProfile();
-  const { user } = useAuth();
-
-  // Anonymous visitors (e.g. on a session result page) have no profile to save to.
-  const saveProfile = (data: TUpdateProfile) => {
-    if (user) updateUserProfile.mutate(data);
-  };
+  const { preferences, updatePreferences } = usePreferences();
 
   const [wordFrequency, setWordFrequency] = useServerState<number>(
-    userProfile.data?.wordFrequency,
-    DEFAULT_WORD_FREQUENCY,
-    (wordFrequency) => saveProfile({ wordFrequency }),
+    preferences.wordFrequency,
+    (wordFrequency) => updatePreferences({ wordFrequency }),
   );
 
   const [wordsPerSession, setWordsPerSession] = useServerState<number>(
-    userProfile.data?.wordsPerSession,
-    DEFAULT_WORDS_PER_SESSION,
-    (wordsPerSession) => saveProfile({ wordsPerSession }),
+    preferences.wordsPerSession,
+    (wordsPerSession) => updatePreferences({ wordsPerSession }),
   );
 
-  const [highlightErrors, setHighlightErrors] = useServerState<boolean>(
-    userProfile.data?.preferHighlightErrors,
-    DEFAULT_HIGHLIGHT_ERRORS,
-    (preferHighlightErrors) => saveProfile({ preferHighlightErrors }),
-  );
-
-  const menuCheckedItems = highlightErrors ? ["highlight_errors"] : [];
+  const checkedItems = [
+    ...(preferences.highlightErrors ? ["highlight_errors"] : []),
+    ...(preferences.errorMode === "stop" ? ["stop_on_typo"] : []),
+  ];
 
   const handleMenuChange = (item: IMenuItem, checked: boolean) => {
-    if (item.id === "highlight_errors") setHighlightErrors(checked);
+    if (item.id === "highlight_errors") {
+      updatePreferences({ preferHighlightErrors: checked });
+    }
+
+    if (item.id === "stop_on_typo") {
+      updatePreferences({ errorMode: checked ? "stop" : "continue" });
+    }
   };
 
   return (
@@ -90,11 +79,7 @@ export const PreferencesCard: FC = () => {
         onChange={(e) => setWordsPerSession(Number(e.target.value))}
       />
 
-      <Menu
-        items={MENU_ITEMS}
-        checkedItems={menuCheckedItems}
-        onChange={handleMenuChange}
-      />
+      <Menu items={MENU_ITEMS} checkedItems={checkedItems} onChange={handleMenuChange} />
     </Card>
   );
 };
@@ -104,5 +89,10 @@ const MENU_ITEMS: IMenuItem[] = [
     id: "highlight_errors",
     label: "Highlight errors",
     icon: IconScanLetterA,
+  },
+  {
+    id: "stop_on_typo",
+    label: "Stop on typo",
+    icon: IconHandStop,
   },
 ];

@@ -4,6 +4,7 @@ import { KeyHeatmapCardSkeleton } from "@/components/KeyHeatmapCard";
 import { LegalFooter } from "@/components/LegalFooter";
 import { NgramsCardSkeleton } from "@/components/NgramsCard";
 import { PerformanceCardSkeleton } from "@/components/PerformanceCard";
+import { SlowNgramsCardSkeleton } from "@/components/SlowNgramsCard";
 import { StatsCardSkeleton } from "@/components/StatsCard";
 import { GoalsCardSkeleton } from "@/containers/GoalsCard";
 import { PreferencesCardSkeleton } from "@/containers/PreferencesCard";
@@ -31,6 +32,7 @@ const TrainSessionLoading: FC = () => (
           <div className="flex flex-col gap-4 lg:gap-8">
             <KeyHeatmapCardSkeleton />
             <NgramsCardSkeleton />
+            <SlowNgramsCardSkeleton />
           </div>
           <div className="flex flex-col gap-4 self-start lg:gap-8">
             <GoalsCardSkeleton />

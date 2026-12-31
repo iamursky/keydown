@@ -221,6 +221,17 @@ describe("StatsUpdateService.recordSession", () => {
     expect(lastWriteTo(firestore, DAILY_PATH).data.ngrams).toEqual(expected);
   });
 
+  it("counts slow ngrams per day only", async () => {
+    const { firestore, service } = build();
+    const slowNgrams = [{ ngram: "qu", ms: 400 }];
+
+    await service.recordSession(UID, makeSession({ ngrams: [], slowNgrams }));
+    await service.recordSession(UID, makeSession({ id: "session-2", ngrams: [], slowNgrams }));
+
+    expect(lastWriteTo(firestore, DAILY_PATH).data.slowNgrams).toEqual({ qu: { count: 2 } });
+    expect(writesTo(firestore, ALL_TIME_PATH)).toEqual([]);
+  });
+
   it("empty-ngrams session writes no ngrams key and never touches the all-time doc", async () => {
     const { firestore, service } = build();
 

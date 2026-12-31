@@ -8,27 +8,20 @@ import { useEffect, useState } from "react";
 import { Shortcuts } from "@/components/Shortcuts";
 import { useTrain } from "@/contexts/train";
 import { useRefState } from "@/hooks/useRefState";
+import { isTextField } from "@/utils/isTextField";
 
 export const HotkeysListener: FC = () => {
   const router = useRouter();
 
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
 
-  // prettier-ignore
-  const {
-    charIndex,
-    startTime,
-    text,
-    totalWords,
-    handleReset,
-  } = useTrain();
+  const { view, reset } = useTrain();
 
   const stateRef = useRefState({
     showShortcuts,
-    startTime,
-    totalWords,
-    currentChar: text[charIndex],
-    handleReset,
+    isStarted: view.isStarted,
+    currentChar: view.text[view.marks.length],
+    reset,
     setShowShortcuts,
   });
 
@@ -37,8 +30,16 @@ export const HotkeysListener: FC = () => {
       const key = e.key.toUpperCase();
       const state = stateRef.current;
 
-      // Show shortcuts on "?" press
-      if (key === "?") {
+      /* Before the first key, a key that the text does not expect is a hotkey.
+       * After it, only Escape is: the text itself can contain any character. */
+      const isHotkey =
+        !state.isStarted &&
+        e.key !== state.currentChar &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !isTextField(e.target);
+
+      if (key === "?" && isHotkey && !state.showShortcuts) {
         state.setShowShortcuts(true);
         return;
       }
@@ -51,14 +52,11 @@ export const HotkeysListener: FC = () => {
         }
       }
 
-      // Go to profile page on "P" press
-      if (state.startTime === null && e.key !== state.currentChar) {
-        if (e.key.toUpperCase() === "P") router.push("/profile");
-      }
+      if (key === "P" && isHotkey) router.push("/profile");
 
       // Reset session on Escape press
       if (key === "ESCAPE") {
-        state.handleReset();
+        state.reset();
         return;
       }
     };

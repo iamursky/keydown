@@ -40,6 +40,14 @@ export function useUpdateProfile() {
   return useMutation({
     mutationKey: mutationKeys.updateProfile,
     mutationFn: updateProfile,
+    /* Show the new values at once: the trainer reacts to them immediately. */
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.userProfile() });
+      queryClient.setQueryData<TUserProfile | null>(
+        queryKeys.userProfile(),
+        (profile) => profile && { ...profile, ...data },
+      );
+    },
     onSettled: async () => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.userProfile(),

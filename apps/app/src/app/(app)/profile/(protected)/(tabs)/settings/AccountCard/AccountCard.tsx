@@ -38,13 +38,13 @@ export const AccountCard: FC = () => {
   const hasPassword =
     user?.providerData.some((p) => p.providerId === "password") ?? false;
 
-  const [name, setName] = useServerState(user?.displayName, "", (displayName) =>
+  const [name, setName] = useServerState(user?.displayName ?? "", (displayName) =>
     /* "" -> null: the API deletes the attribute on null; empty strings
      * fail schema validation (photoURL is z.url().nullable()). */
     updateUser.mutate({ displayName: displayName || null }),
   );
 
-  const [avatar, setAvatar] = useServerState(user?.photoURL, "", (photoURL) =>
+  const [avatar, setAvatar] = useServerState(user?.photoURL ?? "", (photoURL) =>
     updateUser.mutate({ photoURL: photoURL || null }),
   );
 

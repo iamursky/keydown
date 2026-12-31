@@ -4,6 +4,7 @@ import {
   LEADERBOARD_BASELINE_DAYS,
   LEADERBOARD_MIN_ACCURACY,
   LEADERBOARD_MIN_SESSIONS,
+  toStandardWpm,
 } from "@keydown/schemas";
 
 const DAY_MS = 86_400_000;
@@ -11,7 +12,10 @@ const DAY_MS = 86_400_000;
 /* Faster than the fastest typists in the world: not a real result. */
 const MAX_WPM = 250;
 
-export type TScoreDay = Pick<TDailyStats, "date" | "sessionCount" | "wpmSum" | "accuracySum">;
+export type TScoreDay = Pick<
+  TDailyStats,
+  "date" | "sessionCount" | "wpmSum" | "accuracySum" | "totalWords" | "correctKeystrokes"
+>;
 
 export interface IWeek {
   /** The first day of the weeks to improve on. */
@@ -92,7 +96,7 @@ function sumUp(days: TScoreDay[]): ITotals {
 
   for (const day of days) {
     sessions += day.sessionCount;
-    wpmSum += day.wpmSum;
+    wpmSum += toStandardWpm(day.wpmSum, day);
     accuracySum += day.accuracySum;
   }
 

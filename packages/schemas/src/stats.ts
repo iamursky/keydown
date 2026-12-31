@@ -13,6 +13,11 @@ export const SessionStatsSchema = z.object({
   accuracy: z.number(),
   duration: z.number(),
   ngrams: z.array(z.object({ ngram: z.string().min(1).max(16) })),
+  /* Typed correctly but much slower than the rest. Older sessions don't have it. */
+  slowNgrams: z
+    .array(z.object({ ngram: z.string().min(1).max(16), ms: z.number().min(0) }))
+    .max(16)
+    .optional(),
   wpmChartSnapshots: z.array(
     z.object({
       second: z.number(),
@@ -44,6 +49,7 @@ export const DailyStatsSchema = z.object({
   /* Days whose sessions were all error-free have no ngrams field in
    * Firestore — default it so an export/import round-trip validates. */
   ngrams: z.record(z.string().min(1).max(16), z.object({ count: z.number() })).default({}),
+  slowNgrams: z.record(z.string().min(1).max(16), z.object({ count: z.number() })).optional(),
 });
 
 export type TDailyStats = z.infer<typeof DailyStatsSchema>;

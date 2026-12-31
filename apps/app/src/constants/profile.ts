@@ -1,3 +1,5 @@
+import type { TErrorMode } from "@keydown/schemas";
+
 export const DEFAULT_WPM_GOAL = 60;
 export const WPM_GOAL_MIN = 10;
 export const WPM_GOAL_MAX = 200;
@@ -18,4 +20,9 @@ export const WORDS_PER_SESSION_MIN = 1;
 export const WORDS_PER_SESSION_MAX = 100;
 export const WORDS_PER_SESSION_STEP = 1;
 
+/** The lengths offered above the text. The preferences allow any other. */
+export const SESSION_LENGTHS = [10, 20, 50, 100];
+
 export const DEFAULT_HIGHLIGHT_ERRORS = true;
+
+export const DEFAULT_ERROR_MODE: TErrorMode = "continue";

@@ -10,6 +10,11 @@ export const StreakSchema = z.object({
 
 export type TStreak = z.infer<typeof StreakSchema>;
 
+/** What a typo does: the cursor moves on, or waits for the right key. */
+export const ErrorModeSchema = z.enum(["continue", "stop"]);
+
+export type TErrorMode = z.infer<typeof ErrorModeSchema>;
+
 export const UserProfileSchema = z.object({
   uid: z.string(),
   email: z.email(),
@@ -19,6 +24,7 @@ export const UserProfileSchema = z.object({
   wordFrequency: z.number(),
   wordsPerSession: z.number(),
   preferHighlightErrors: z.boolean(),
+  errorMode: ErrorModeSchema.optional(),
   /* Off until the user joins: the leaderboard is public. */
   showOnLeaderboard: z.boolean().optional(),
 
@@ -44,6 +50,7 @@ export const UpdateProfileSchema = z
     wordFrequency: z.number().min(0).max(1),
     wordsPerSession: z.number().min(1),
     preferHighlightErrors: z.boolean(),
+    errorMode: ErrorModeSchema,
     showOnLeaderboard: z.boolean(),
   })
   .partial();

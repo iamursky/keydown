@@ -1,9 +1,11 @@
 import type { TDailyStats, TSessionStats } from "@/types/stats";
 import type { IExportDataResponse } from "@keydown/schemas";
 
+import { toStandardWpm } from "@keydown/schemas";
 import { useMutation } from "@tanstack/react-query";
 
 import { mutationKeys } from "@/constants/mutationKeys";
+import { getSessionWpm } from "@/utils/getSessionWpm";
 import { logError } from "@/utils/logError";
 
 import { apiFetch } from "./apiFetch";
@@ -79,7 +81,7 @@ function buildCSV(sessions: TSessionStats[], dailyStats: TDailyStats[]): string 
   const sessionRows = sessions.map((s) => [
     s.id,
     s.localDate ?? new Date(s.timestamp).toISOString().slice(0, 10),
-    s.wpm,
+    getSessionWpm(s).toFixed(1),
     s.accuracy.toFixed(2),
     s.totalWords,
     s.totalKeystrokes,
@@ -101,7 +103,9 @@ function buildCSV(sessions: TSessionStats[], dailyStats: TDailyStats[]): string 
   const dailyRows = dailyStats.map((d) => [
     d.date,
     d.sessionCount,
-    d.sessionCount > 0 ? (d.wpmSum / d.sessionCount).toFixed(2) : "0.00",
+    d.sessionCount > 0
+      ? (toStandardWpm(d.wpmSum, d) / d.sessionCount).toFixed(2)
+      : "0.00",
     d.sessionCount > 0 ? (d.accuracySum / d.sessionCount).toFixed(2) : "0.00",
     d.totalWords,
     d.totalKeystrokes,
