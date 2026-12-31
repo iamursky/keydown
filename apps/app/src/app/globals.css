@@ -1,61 +1,14 @@
 @import "tailwindcss";
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fade-down {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
 }
 
 @theme {
-  --animate-fade-in: fade-in 0.3s ease-out both;
-  --animate-fade-down: fade-down 0.5s ease both;
-  --animate-fade-up: fade-up 0.7s ease both;
-}
-
-@layer utilities {
-  .animation-delay-100 {
-    animation-delay: 0.1s;
-  }
-
-  .animation-delay-200 {
-    animation-delay: 0.2s;
-  }
-
-  .animation-delay-300 {
-    animation-delay: 0.3s;
-  }
-
-  .animation-delay-500 {
-    animation-delay: 0.5s;
-  }
+  /* The keys of the keyboard on the screen. */
+  --color-key: oklch(30% 0.006 260);
+  --color-key-mod: oklch(24.5% 0.005 260);
 }
 
 @plugin "@tailwindcss/typography";
@@ -68,38 +21,38 @@
   prefersdark: true;
   color-scheme: "dark";
 
-  --color-base-100: oklch(25% 0 0);
-  --color-base-200: oklch(20% 0 0);
-  --color-base-300: oklch(15% 0 0);
-  --color-base-content: oklch(90% 0 0);
+  --color-base-100: oklch(21.5% 0.005 260);
+  --color-base-200: oklch(17% 0.004 260);
+  --color-base-300: oklch(13.5% 0.004 260);
+  --color-base-content: oklch(94% 0.003 260);
 
-  --color-accent: oklch(69.6% 0.17 162.48);
-  --color-accent-content: oklch(18% 0.05 162.48);
+  --color-accent: oklch(80% 0.14 162);
+  --color-accent-content: oklch(20% 0.04 165);
 
-  --color-primary: oklch(69.6% 0.17 162.48);
-  --color-primary-content: oklch(18% 0.05 162.48);
+  --color-primary: oklch(80% 0.14 162);
+  --color-primary-content: oklch(20% 0.04 165);
 
-  --color-secondary: oklch(69.6% 0.17 162.48 / 50%);
-  --color-secondary-content: oklch(90% 0 0);
+  --color-secondary: oklch(80% 0.14 162 / 50%);
+  --color-secondary-content: oklch(94% 0.003 260);
 
-  --color-neutral: oklch(90% 0 0 / 15%);
-  --color-neutral-content: oklch(90% 0 0 / 50%);
+  --color-neutral: oklch(94% 0.003 260 / 12%);
+  --color-neutral-content: oklch(94% 0.003 260);
 
-  --color-info: oklch(25% 0 0);
-  --color-info-content: oklch(90% 0 0 / 50%);
+  --color-info: oklch(21.5% 0.005 260);
+  --color-info-content: oklch(94% 0.003 260);
 
-  --color-success: oklch(69.6% 0.17 162.48);
-  --color-success-content: oklch(95% 0.03 162.48);
+  --color-success: oklch(80% 0.14 162);
+  --color-success-content: oklch(20% 0.04 165);
 
-  --color-warning: oklch(75% 0.17 85);
-  --color-warning-content: oklch(18% 0.05 85);
+  --color-warning: oklch(84% 0.15 88);
+  --color-warning-content: oklch(25% 0.05 85);
 
-  --color-error: oklch(69.6% 0.17 25);
-  --color-error-content: oklch(95% 0.03 25);
+  --color-error: oklch(72% 0.17 32);
+  --color-error-content: oklch(20% 0.05 32);
 
   --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 1rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.3125rem;
   --size-field: 0.3125rem;
   --border: 1px;
@@ -109,7 +62,87 @@
 
 .btn-outline {
   border-color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
-  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  color: var(--color-base-content);
+}
+
+/* A key, flat like on a keyboard diagram. Sizes follow --key-unit. Nothing here
+ * is animated: the keys change on every press. */
+@layer components {
+  .keycap {
+    --key-unit: 2.5rem;
+    --cap: var(--color-key);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--key-unit) * 0.12);
+    background: var(--cap);
+    color: var(--color-base-content);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* Keys that type no letter: shift, space, enter. */
+  .keycap-mod {
+    --cap: var(--color-key-mod);
+
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+
+  .keycap-primary {
+    --cap: var(--color-primary);
+
+    color: var(--color-primary-content);
+    font-weight: 600;
+  }
+
+  /* A letter that is not open yet: only its place is drawn. */
+  .keycap-locked {
+    --cap: transparent;
+
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+  }
+
+  .keycap-pressed {
+    outline: 2px solid var(--color-base-content);
+    outline-offset: -2px;
+  }
+}
+
+/* --val, --min and --max come from the Range component around it. */
+.slider {
+  --thumb: 1rem;
+  --part: calc((var(--val, 0) - var(--min, 0)) / (var(--max, 1) - var(--min, 0)));
+  --filled: calc(var(--thumb) / 2 + var(--part) * (100% - var(--thumb)));
+
+  height: 1.5rem;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(
+      to right,
+      var(--color-primary) var(--filled),
+      color-mix(in oklab, var(--color-base-content) 18%, transparent) var(--filled)
+    )
+    center / 100% 0.25rem no-repeat;
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  appearance: none;
+  border-radius: 999px;
+  background: var(--color-base-content);
+}
+
+.slider::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-base-content);
 }
 
 .recharts-wrapper *:focus,

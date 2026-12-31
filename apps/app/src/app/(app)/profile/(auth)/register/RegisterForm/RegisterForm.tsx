@@ -90,14 +90,14 @@ export const RegisterForm: FC = () => {
 
       notify({
         type: "error",
-        data: "An error occurred during registration. We are already working on it. Please try again later.",
+        data: "KeyDown couldn't create your account because of a server problem. Try again in a few minutes.",
       });
     }
   };
 
   return (
-    <fieldset className="fieldset border-base-content/30 rounded-box w-xs border p-4">
-      <legend className="fieldset-legend">Register</legend>
+    <fieldset className="fieldset bg-base-100 rounded-box w-full max-w-sm p-6 text-base">
+      <legend className="sr-only">Register</legend>
 
       <a
         className="btn btn-soft mb-4 w-full"
@@ -121,7 +121,7 @@ export const RegisterForm: FC = () => {
             <span>Email</span>
             <input
               type="email"
-              className="input"
+              className="input w-full"
               placeholder="Email"
               {...register("email", { required: true })}
             />
@@ -134,7 +134,7 @@ export const RegisterForm: FC = () => {
             <span>Password</span>
             <input
               type="password"
-              className="input"
+              className="input w-full"
               placeholder="Password"
               {...register("password", { required: true })}
             />
@@ -145,7 +145,7 @@ export const RegisterForm: FC = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className={clsx("btn btn-neutral mt-2 w-full", {
+          className={clsx("btn btn-primary mt-2 w-full", {
             "btn-disabled": Object.keys(errors).length > 0,
           })}
         >
@@ -153,7 +153,7 @@ export const RegisterForm: FC = () => {
           Register
         </button>
 
-        <p className="text-base-content/50 mt-2 text-center text-sm">
+        <p className="text-base-content/65 mt-2 text-center text-sm">
           Already have an account?{" "}
           <a href={`/profile/login?next=${encodeURIComponent(next)}`} className="link">
             Login

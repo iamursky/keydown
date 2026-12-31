@@ -9,6 +9,8 @@ export interface IStat {
   icon: Icon;
   description?: ReactNode;
   color?: "primary" | "error";
+  /** The number to see first: larger and on a bright field. */
+  isMain?: boolean;
 }
 
 interface IStatsCardProps {
@@ -16,42 +18,48 @@ interface IStatsCardProps {
   loading?: boolean;
 }
 
-export const Stats: FC<IStatsCardProps> = ({ stats, loading = false }) => {
-  return (
-    <div
-      className="stats stats-vertical border-base-content/30 md:stats-horizontal w-full border"
-      style={{ gridTemplateColumns: `repeat(${stats.length}, 1fr)` }}
-    >
-      {stats.map(({ label, value, icon: Icon, description, color = "primary" }) => (
-        <div className="stat p-4" key={label}>
-          <Icon
-            size={20}
-            className={clsx("stat-figure", {
-              "text-primary": color === "primary",
-              "text-error": color === "error",
-            })}
-          />
+export const Stats: FC<IStatsCardProps> = ({ stats, loading = false }) => (
+  <div
+    className={clsx("grid gap-3 md:gap-4", {
+      "grid-cols-3 md:grid-cols-[1.7fr_1fr_1fr_1fr]": stats.some(({ isMain }) => isMain),
+      "grid-cols-2": !stats.some(({ isMain }) => isMain),
+    })}
+  >
+    {stats.map(
+      ({ label, value, icon: Icon, description, color = "primary", isMain = false }) => (
+        <div
+          key={label}
+          className={clsx("rounded-box bg-base-100 flex min-w-0 flex-col p-4 md:p-5", {
+            "col-span-3 md:col-span-1": isMain,
+          })}
+        >
           <div
-            className={clsx(
-              "stat-title mb-1 leading-none font-semibold tracking-wide uppercase",
-              {
-                "text-primary": color === "primary",
-                "text-error": color === "error",
-              },
-            )}
+            className={clsx("flex items-center gap-1.5 text-sm", {
+              "text-base-content/65": !isMain,
+            })}
           >
+            <Icon
+              size={20}
+              aria-hidden="true"
+              className={clsx("hidden shrink-0 sm:block", {
+                "text-primary": !isMain && color === "primary",
+                "text-error": !isMain && color === "error",
+              })}
+            />
             {label}
           </div>
           <div
-            className={clsx("stat-value text-2xl leading-none", {
-              "skeleton h-fit w-fit min-w-8 text-transparent": loading,
-            })}
+            className={clsx(
+              "mt-auto pt-2 leading-none font-semibold tracking-tight tabular-nums",
+              isMain ? "text-primary text-7xl md:text-8xl" : "text-2xl md:text-4xl",
+              { "skeleton h-fit w-fit min-w-8 text-transparent": loading },
+            )}
           >
             {value}
           </div>
           {description}
         </div>
-      ))}
-    </div>
-  );
-};
+      ),
+    )}
+  </div>
+);

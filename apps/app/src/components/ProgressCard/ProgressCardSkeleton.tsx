@@ -11,7 +11,7 @@ export const ProgressCardSkeleton: FC = () => (
     title={
       <div className="flex items-center gap-1">
         <span className="skeleton inline-block h-3 w-14" />
-        <span>progress</span>
+        <span>speed</span>
       </div>
     }
   >

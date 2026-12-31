@@ -11,9 +11,9 @@ interface ITabsSkeletonProps {
 }
 
 export const TabsSkeleton: FC<ITabsSkeletonProps> = ({ tabs }) => (
-  <div role="tablist" className="tabs tabs-box border-base-content/30 border">
+  <div role="tablist" className="flex gap-1">
     {tabs.map(({ icon: Icon, label }) => (
-      <div role="tab" key={label} className="tab h-10 gap-2">
+      <div role="tab" key={label} className="flex h-9 items-center gap-2 px-3">
         <Icon size={20} className="skeleton text-skeleton" />
         <span className="skeleton text-skeleton hidden sm:inline">{label}</span>
       </div>

@@ -19,7 +19,7 @@ export const KeyboardLayoutSelect: FC = () => {
         /* The next key press is for the text, not for the list. */
         e.target.blur();
       }}
-      className="select select-outline select-xs h-5 w-28 font-normal tracking-normal normal-case"
+      className="select select-outline select-sm h-8 w-32 font-normal tracking-normal normal-case"
     >
       {KeyboardLayoutSchema.options.map((layout) => (
         <option key={layout} value={layout}>

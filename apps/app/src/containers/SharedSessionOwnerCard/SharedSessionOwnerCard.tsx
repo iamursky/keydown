@@ -41,7 +41,7 @@ export const SharedSessionOwnerCard: FC<ISharedSessionOwnerCardProps> = ({
       </div>
       <div className="flex flex-col gap-1 leading-none">
         <p className="font-bold">{name}</p>
-        <p className="text-base-content/50 text-xs">Session owner</p>
+        <p className="text-base-content/65 text-xs">Session owner</p>
       </div>
     </div>
   );

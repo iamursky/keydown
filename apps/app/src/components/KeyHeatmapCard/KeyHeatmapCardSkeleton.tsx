@@ -6,7 +6,7 @@ import { Card } from "@/components/Card";
 import { KeyHeatmapSkeleton } from "@/components/KeyHeatmap";
 
 export const KeyHeatmapCardSkeleton: FC = () => (
-  <Card icon={IconKeyboard} title="Key Heatmap">
+  <Card icon={IconKeyboard} title="Mistyped keys">
     <KeyHeatmapSkeleton />
   </Card>
 );

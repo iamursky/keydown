@@ -28,7 +28,7 @@ export const CustomTextSettings: FC = () => {
     <>
       <button
         type="button"
-        className="btn btn-outline btn-xs font-normal"
+        className="btn btn-outline btn-sm font-normal"
         onMouseDown={(e) => e.preventDefault()}
         onClick={open}
       >
@@ -46,7 +46,7 @@ export const CustomTextSettings: FC = () => {
           <h2 id="custom-text-title" className="mb-2 text-lg font-semibold">
             Your text
           </h2>
-          <p className="text-base-content/50 mb-4 text-sm">
+          <p className="text-base-content/65 mb-4 text-sm">
             Paste an article, notes or code. Line breaks stay, and you type them with
             Enter. The text is kept only in this browser. The words you mistype are saved
             with your results.

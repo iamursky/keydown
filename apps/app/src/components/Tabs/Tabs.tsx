@@ -17,7 +17,7 @@ interface ITabsProps {
 }
 
 export const Tabs: FC<ITabsProps> = ({ tabs, selectedTabId }) => (
-  <div role="tablist" className="tabs tabs-box gap-2 p-2">
+  <div role="tablist" className="flex gap-1">
     {tabs.map(({ id, icon: Icon, label, href }) => (
       <Link
         prefetch
@@ -26,16 +26,16 @@ export const Tabs: FC<ITabsProps> = ({ tabs, selectedTabId }) => (
         href={href}
         aria-selected={selectedTabId === id}
         className={clsx(
-          "tab text-base-content/50 h-10 gap-2 transition-colors duration-200",
+          "flex h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors",
           {
-            "tab-active bg-primary text-primary-content": selectedTabId === id,
-            "hover:bg-primary/50 hover:text-base-content": selectedTabId !== id,
+            "bg-base-100 text-base-content font-medium": selectedTabId === id,
+            "text-base-content/65 hover:text-base-content": selectedTabId !== id,
           },
         )}
       >
         <Icon size={20} />
         <span
-          className={clsx("hidden font-semibold sm:inline", {
+          className={clsx("hidden sm:inline", {
             inline: selectedTabId === id,
           })}
         >

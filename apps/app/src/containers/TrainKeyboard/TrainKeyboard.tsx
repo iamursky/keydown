@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC } from "react";
+import type { FC, PropsWithChildren } from "react";
 
 import { useMemo } from "react";
 
@@ -13,8 +13,8 @@ import { getKeyboardKeys, getKeysForChar } from "@/utils/keyboards";
 import { START_PROGRESS } from "@/utils/learning";
 import { getZsaKeyIdsForChar, getZsaKeys } from "@/utils/zsaKeys";
 
-/** The keyboard under the text, with the next key and the finger for it. */
-export const TrainKeyboard: FC = () => {
+/** The keyboard under the text, with the next key and the finger for it. Children are its settings. */
+export const TrainKeyboard: FC<PropsWithChildren> = ({ children }) => {
   const { view } = useTrain();
   const { preferences } = usePreferences();
   const { keyboardLayout, keyboardShape, learning, practiceMode } = preferences;
@@ -47,17 +47,26 @@ export const TrainKeyboard: FC = () => {
     return getKeysForChar(drawnKeys, nextChar).map(({ id }) => id);
   }, [nextChar, zsaLayout, zsaKeys, layer, drawnKeys]);
 
-  const fingers = activeKeyIds.map((id) => keys.find((key) => key.id === id)?.finger);
+  const fingers = activeKeyIds.flatMap(
+    (id) => keys.find((key) => key.id === id)?.finger ?? [],
+  );
 
   return (
-    <div className="flex w-full flex-col items-center gap-2">
-      <Keyboard
-        keys={keys}
-        activeKeyIds={activeKeyIds}
-        pressedKeyIds={zsaKeys ? pressedKeyIds : undefined}
-        lockedLetters={lockedLetters}
-      />
-      <p className="text-base-content/50 h-4 text-xs">{fingers.join(" + ")}</p>
-    </div>
+    <Keyboard
+      className="max-w-4xl"
+      /* Leaves room for the text on a low screen. */
+      maxHeight="34dvh"
+      keys={keys}
+      activeKeyIds={activeKeyIds}
+      pressedKeyIds={zsaKeys ? pressedKeyIds : undefined}
+      lockedLetters={lockedLetters}
+    >
+      <div className="mt-3 flex flex-col items-center justify-between gap-2 sm:min-h-8 sm:flex-row">
+        <p className="text-base-content/65 h-5 text-sm whitespace-nowrap first-letter:uppercase">
+          {fingers.join(" + ")}
+        </p>
+        {children}
+      </div>
+    </Keyboard>
   );
 };

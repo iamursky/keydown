@@ -135,7 +135,7 @@ export const AccountCard: FC = () => {
                       unoptimized={avatar.startsWith("data:")}
                     />
                   ) : (
-                    <IconDownloadFilled size={20} className="text-base-content/50" />
+                    <IconDownloadFilled size={20} className="text-base-content/65" />
                   )}
                   <div className="bg-base-300/50 absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100">
                     <IconPencilFilled size={18} className="text-base-content" />
@@ -152,7 +152,7 @@ export const AccountCard: FC = () => {
             {avatar && (
               <button
                 type="button"
-                className="btn btn-ghost btn-xs text-base-content/50 h-auto min-h-0 p-0"
+                className="btn btn-ghost btn-xs text-base-content/65 h-auto min-h-0 p-0"
                 onClick={() => setAvatar("")}
               >
                 Remove

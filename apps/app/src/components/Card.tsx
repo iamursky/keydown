@@ -17,14 +17,14 @@ export const Card: FC<TCardProps> = ({
   className,
   ...props
 }) => (
-  <div className={clsx("card border-base-content/30 border", className)} {...props}>
-    <div className="card-body flex flex-col gap-0 p-0">
-      <div className="text-base-content border-base-content/30 flex items-center gap-1 border-b p-4">
-        {Icon && <Icon size={20} aria-hidden="true" />}
-        <h3 className="flex-1 font-semibold tracking-wide uppercase">{title}</h3>
+  <div className={clsx("card bg-base-100", className)} {...props}>
+    <div className="card-body flex flex-col gap-5 p-5 text-base md:p-6">
+      <div className="flex min-h-8 items-center gap-2.5">
+        <Icon size={20} aria-hidden="true" className="text-base-content/65 shrink-0" />
+        <h3 className="flex-1 text-base font-semibold">{title}</h3>
         {action}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+      <div className="flex flex-1 flex-col gap-4">{children}</div>
     </div>
   </div>
 );

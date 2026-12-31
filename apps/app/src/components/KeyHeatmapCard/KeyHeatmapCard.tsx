@@ -35,19 +35,12 @@ export const KeyHeatmapCard: FC<IKeyHeatmapCardProps> = ({ ngrams }) => {
   }, [ngrams]);
 
   return (
-    <Card
-      icon={IconKeyboard}
-      title={
-        <span className="flex items-baseline gap-2">
-          Key Heatmap
-          <span className="text-base-content/50 text-xs font-normal tracking-normal normal-case">
-            This session
-          </span>
-        </span>
-      }
-      action={<KeyboardLayoutSelect />}
-    >
-      <KeyHeatmap data={keyData} layout={preferences.keyboardLayout} />
+    <Card icon={IconKeyboard} title="Mistyped keys" action={<KeyboardLayoutSelect />}>
+      <KeyHeatmap
+        data={keyData}
+        layout={preferences.keyboardLayout}
+        shape={preferences.keyboardShape}
+      />
     </Card>
   );
 };

@@ -18,7 +18,7 @@ export const ProfileTabs: FC = () => {
   const selectedTabId = selectedLayoutSegment || "statistics";
 
   return (
-    <div className="border-base-content/30 flex items-center justify-between gap-2 rounded-xl border">
+    <div className="flex items-center justify-between gap-2">
       <Tabs tabs={LEFT_TABS} selectedTabId={selectedTabId} />
       <Tabs tabs={RIGHT_TABS} selectedTabId={selectedTabId} />
     </div>

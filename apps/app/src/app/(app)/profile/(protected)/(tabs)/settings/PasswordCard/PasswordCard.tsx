@@ -181,7 +181,7 @@ const SetPasswordForm: FC<ISetPasswordFormProps> = ({ onSuccess }) => {
 
   return (
     <>
-      <p className="text-base-content/50 text-sm">
+      <p className="text-base-content/65 text-sm">
         You&apos;re signed in with a social account. Add a password to also sign in with
         your email.
       </p>

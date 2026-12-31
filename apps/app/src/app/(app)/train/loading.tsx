@@ -1,9 +1,17 @@
 import type { FC } from "react";
 
+import { Logo } from "@/components/Logo";
+import { TrainModesSkeleton } from "@/containers/TrainModes";
 import { TrainSettingsSkeleton } from "@/containers/TrainSettings";
 
 const TrainerLoading: FC = () => (
-  <div className="flex h-dvh w-full flex-col gap-4 p-4 md:gap-6 md:p-8">
+  <div className="flex h-dvh w-full flex-col gap-4 p-4 md:px-8 md:py-5">
+    <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <Logo />
+      <div className="w-full md:w-auto">
+        <TrainModesSkeleton />
+      </div>
+    </div>
     <TrainSettingsSkeleton />
     <div className="relative mx-auto flex w-full max-w-4xl flex-1 items-center justify-center">
       <div className="flex w-full flex-wrap justify-center gap-3">

@@ -4,23 +4,24 @@ import Link from "next/link";
 import { IconKeyboard } from "@tabler/icons-react";
 
 import { LegalFooter } from "@/components/LegalFooter";
-import { UserCard } from "@/containers/UserCard";
+import { AppHeader } from "@/containers/AppHeader";
 
 const LeaderboardLayout: FC<PropsWithChildren> = ({ children }) => (
-  <div className="flex min-h-dvh w-full flex-col p-4 pb-14 xl:p-8">
+  <div className="flex min-h-dvh w-full flex-col p-4 pb-14 md:px-8 md:py-5">
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 lg:gap-8">
-      <header className="flex items-center justify-between gap-4">
-        <UserCard />
-        <Link href="/train" className="btn btn-primary btn-sm">
+      <AppHeader>
+        <Link href="/train" aria-label="Start typing" className="btn btn-primary btn-sm">
           <IconKeyboard size={20} />
-          <span>Start typing</span>
+          <span className="hidden sm:inline">Start typing</span>
         </Link>
-      </header>
+      </AppHeader>
 
       <main className="flex flex-1 flex-col gap-4 lg:gap-8">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold md:text-3xl">Most improved typists</h1>
-          <p className="text-base-content/50 max-w-2xl">
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            Most improved typists
+          </h1>
+          <p className="text-base-content/65 max-w-2xl">
             You compete with your own speed. The place depends on how much faster you type
             this week than in the four weeks before it. A new week starts on Monday.
           </p>
@@ -29,7 +30,9 @@ const LeaderboardLayout: FC<PropsWithChildren> = ({ children }) => (
         {children}
       </main>
     </div>
-    <LegalFooter />
+    <div className="mt-8">
+      <LegalFooter />
+    </div>
   </div>
 );
 

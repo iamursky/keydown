@@ -24,7 +24,7 @@ export const LeaderboardCardSkeleton: FC = () => (
         <tbody>
           {[1, 2, 3].map((rank) => (
             <tr key={rank}>
-              <td className="text-base-content/50">{rank}</td>
+              <td className="text-base-content/65">{rank}</td>
               <td>
                 <span className="skeleton inline-block h-4 w-32" />
               </td>

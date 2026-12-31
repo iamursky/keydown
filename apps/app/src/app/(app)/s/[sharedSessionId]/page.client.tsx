@@ -28,7 +28,7 @@ export const CSRSharedSessionPage: FC = () => {
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-y-auto p-4 md:p-8">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 xl:gap-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 md:gap-5">
         <div className="flex items-center justify-between gap-4">
           <SharedSessionOwnerCard
             loading={!sharedSession.data}
@@ -40,7 +40,7 @@ export const CSRSharedSessionPage: FC = () => {
           </Link>
         </div>
 
-        <div className="flex flex-1 flex-col gap-4 xl:gap-8">
+        <div className="flex flex-1 flex-col gap-4 md:gap-5">
           <StatsCard
             loading={!session}
             wpm={session ? getSessionWpm(session) : 0}
@@ -54,9 +54,9 @@ export const CSRSharedSessionPage: FC = () => {
             errorChartSnapshots={session?.errorChartSnapshots ?? []}
           />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
+          <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
             <NgramsCard ngrams={ngrams} />
-            <div className="flex flex-col gap-4 self-start lg:gap-8">
+            <div className="flex flex-col gap-4 self-start md:gap-5">
               <KeyHeatmapCard ngrams={ngrams} />
               <SlowNgramsCard ngrams={session?.slowNgrams ?? []} />
             </div>

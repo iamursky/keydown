@@ -20,13 +20,9 @@ export const RangeSkeleton: FC<IRangeSkeletonProps> = ({
       <span>{label}</span>
     </div>
     <div className="relative">
-      <input
-        disabled
-        type="range"
-        className="range range-neutral range-xs skeleton w-full"
-      />
+      <input disabled type="range" className="slider skeleton w-full" />
     </div>
-    <div className="text-base-content/50 mt-1 flex justify-between px-0.5 text-xs">
+    <div className="text-base-content/65 mt-1 flex justify-between px-0.5 text-xs">
       <span>{minLabel}</span>
       <span>{maxLabel}</span>
     </div>

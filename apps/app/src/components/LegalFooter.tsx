@@ -9,7 +9,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 export const LegalFooter: FC = () => (
   <footer
     id="legal-footer"
-    className="text-base-content/50 mx-auto flex w-full max-w-5xl items-center justify-center gap-1 text-xs transition-opacity duration-200"
+    className="text-base-content/65 mx-auto flex w-full max-w-5xl items-center justify-start gap-1 text-xs transition-opacity duration-200 sm:justify-center"
   >
     <span>© {CURRENT_YEAR} Eternity Cat LLC</span>
     <span aria-hidden="true">•</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { TLetterStats } from "@keydown/schemas";
-import type { FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { clsx } from "clsx";
 
@@ -35,26 +35,29 @@ export const LearningProgress: FC = () => {
             <li
               key={letter}
               title={isOpen ? describeLetter(letter, stats) : "Not open yet"}
-              className={clsx(
-                "relative flex h-7 w-6 items-center justify-center overflow-hidden rounded border text-xs uppercase",
-                isOpen
-                  ? "border-base-content/30 text-base-content"
-                  : "border-base-content/10 text-base-content/20",
-                { "border-primary": letter === focusLetter },
-              )}
+              className={clsx("keycap h-7 w-6 overflow-hidden md:h-9 md:w-8", {
+                "keycap-locked": !isOpen,
+                "keycap-primary": letter === focusLetter,
+              })}
+              style={{ "--key-unit": "2rem" } as CSSProperties}
             >
+              <span className="text-xs uppercase md:text-sm">{letter}</span>
               {isOpen && (
                 <span
-                  className="bg-primary/30 absolute inset-x-0 bottom-0"
-                  style={{ height: `${percent}%` }}
+                  className="h-0.5 rounded-full bg-current"
+                  style={{
+                    position: "absolute",
+                    left: 6,
+                    bottom: 4,
+                    width: `${percent * 0.2}px`,
+                  }}
                 />
               )}
-              <span className="relative">{letter}</span>
             </li>
           );
         })}
       </ol>
-      <p className="text-base-content/50 text-center text-xs">
+      <p className="text-base-content/65 text-center text-sm">
         {focusLetter
           ? `Focus: ${focusLetter.toUpperCase()}. Type every open letter at ${Math.round(learnWpm)} wpm to open the next one.`
           : "You know the whole alphabet. Switch to Words to get faster."}

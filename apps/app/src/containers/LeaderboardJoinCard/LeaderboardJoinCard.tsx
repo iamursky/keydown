@@ -65,7 +65,7 @@ export const LeaderboardJoinCard: FC = () => {
         onChange={handleChange}
       />
 
-      <p className="text-base-content/50 text-sm">
+      <p className="text-base-content/65 text-sm">
         Everyone can see the leaderboard. It shows your name (
         <Link href="/profile/settings" className="link">
           {user.displayName || "Anonymous"}

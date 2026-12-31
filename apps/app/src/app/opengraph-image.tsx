@@ -17,19 +17,17 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 80,
-        background: "#111827",
-        color: "#f9fafb",
+        background: "#0e0f11",
+        color: "#ededee",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 40 }}>
         <span>KeyDown</span>
-        <span style={{ color: "#9ca3af" }}>keydown.io</span>
+        <span style={{ color: "#9a9ba0" }}>keydown.io</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", fontSize: 96 }}>
         <span>Learn your new</span>
-        <div style={{ display: "flex" }}>
-          <span style={{ color: "#00bc7d" }}>keyboard or layout</span>
-        </div>
+        <span>keyboard or layout</span>
       </div>
       <div style={{ display: "flex", alignItems: "center" }}>
         {KEYS.map((key, index) => (
@@ -42,15 +40,16 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: 14,
-              border: "3px solid #00bc7d",
+              borderRadius: 10,
+              background: index === KEYS.length - 1 ? "#5adba4" : "#28292d",
+              color: index === KEYS.length - 1 ? "#02180e" : "#ededee",
               fontSize: 40,
             }}
           >
             {key}
           </div>
         ))}
-        <span style={{ marginLeft: 22, fontSize: 34, color: "#9ca3af" }}>
+        <span style={{ marginLeft: 22, fontSize: 34, color: "#9a9ba0" }}>
           Free typing trainer
         </span>
       </div>

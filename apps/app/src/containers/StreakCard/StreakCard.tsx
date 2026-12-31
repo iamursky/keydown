@@ -33,9 +33,7 @@ export const StreakCard: FC = () => {
           value: formatDays(status.current),
           icon: IconFlame,
           description: (
-            <p className="stat-desc text-base-content/50 mt-1 text-xs whitespace-normal">
-              {getHint(status)}
-            </p>
+            <p className="text-base-content/65 mt-2 text-sm">{getHint(status)}</p>
           ),
         },
         {

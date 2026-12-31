@@ -42,14 +42,10 @@ export const SpeedVsAccuracyCard: FC<ISpeedVsAccuracyCardProps> = ({
   if (loading) return <SpeedVsAccuracyCardSkeleton />;
 
   return (
-    <Card icon={IconChartScatter} title="Speed vs Accuracy">
+    <Card icon={IconChartScatter} title="Speed and accuracy">
       <ResponsiveContainer width="100%" height={256}>
         <ScatterChart>
-          <CartesianGrid
-            stroke="var(--color-base-content)"
-            strokeOpacity={0.25}
-            strokeDasharray="8 8"
-          />
+          <CartesianGrid stroke="var(--color-base-content)" strokeOpacity={0.12} />
           <XAxis
             dataKey="wpm"
             type="number"
@@ -57,7 +53,7 @@ export const SpeedVsAccuracyCard: FC<ISpeedVsAccuracyCardProps> = ({
             domain={wpmDomain}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--color-base-content)", opacity: 0.5, fontSize: 12 }}
+            tick={{ fill: "var(--color-base-content)", opacity: 0.7, fontSize: 14 }}
             tickFormatter={(v: number) => String(Math.round(v))}
             label={{
               value: "WPM",
@@ -73,10 +69,10 @@ export const SpeedVsAccuracyCard: FC<ISpeedVsAccuracyCardProps> = ({
             type="number"
             name="Accuracy"
             domain={accuracyDomain}
-            width={36}
+            width={42}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--color-base-content)", opacity: 0.5, fontSize: 12 }}
+            tick={{ fill: "var(--color-base-content)", opacity: 0.7, fontSize: 14 }}
             tickFormatter={(v: number) => `${Math.round(v)}%`}
           />
           <Tooltip content={ScatterTooltip} cursor={{ strokeDasharray: "4 4" }} />

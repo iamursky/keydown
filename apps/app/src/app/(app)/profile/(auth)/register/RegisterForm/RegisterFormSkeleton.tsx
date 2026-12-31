@@ -3,8 +3,8 @@ import type { FC } from "react";
 import { IconBrandGithubFilled, IconBrandGoogleFilled } from "@tabler/icons-react";
 
 export const RegisterFormSkeleton: FC = () => (
-  <fieldset className="fieldset border-base-content/30 rounded-box w-xs border p-4">
-    <legend className="fieldset-legend">Register</legend>
+  <fieldset className="fieldset bg-base-100 rounded-box w-full max-w-sm p-6 text-base">
+    <legend className="sr-only">Register</legend>
 
     <button className="btn btn-soft mb-4 w-full">
       <IconBrandGoogleFilled />
@@ -20,7 +20,7 @@ export const RegisterFormSkeleton: FC = () => (
       <fieldset className="fieldset mt-3">
         <label className="floating-label">
           <span>Email</span>
-          <input disabled type="email" className="input" placeholder="Email" />
+          <input disabled type="email" className="input w-full" placeholder="Email" />
         </label>
         <p className="text-error h-5" />
       </fieldset>
@@ -28,7 +28,12 @@ export const RegisterFormSkeleton: FC = () => (
       <fieldset className="fieldset mt-1">
         <label className="floating-label">
           <span>Password</span>
-          <input disabled type="password" className="input" placeholder="Password" />
+          <input
+            disabled
+            type="password"
+            className="input w-full"
+            placeholder="Password"
+          />
         </label>
         <p className="text-error h-5" />
       </fieldset>
@@ -37,7 +42,7 @@ export const RegisterFormSkeleton: FC = () => (
         Register
       </button>
 
-      <p className="text-base-content/50 skeleton skeleton-text mt-2 text-center text-sm">
+      <p className="text-base-content/65 skeleton skeleton-text mt-2 text-center text-sm">
         Already have an account? Log in
       </p>
     </div>

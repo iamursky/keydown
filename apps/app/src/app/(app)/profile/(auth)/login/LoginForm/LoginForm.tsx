@@ -107,14 +107,14 @@ export const LoginForm: FC = () => {
 
       notify({
         type: "error",
-        data: "An error occurred during login. We are already working on it. Please try again later.",
+        data: "KeyDown couldn't log you in because of a server problem. Try again in a few minutes.",
       });
     }
   };
 
   return (
-    <fieldset className="fieldset border-base-content/30 rounded-box w-xs border p-4">
-      <legend className="fieldset-legend">Login</legend>
+    <fieldset className="fieldset bg-base-100 rounded-box w-full max-w-sm p-6 text-base">
+      <legend className="sr-only">Login</legend>
 
       <a
         className="btn btn-soft mb-4 w-full"
@@ -138,7 +138,7 @@ export const LoginForm: FC = () => {
             <span>Email</span>
             <input
               type="email"
-              className="input"
+              className="input w-full"
               placeholder="Email"
               {...register("email")}
             />
@@ -151,7 +151,7 @@ export const LoginForm: FC = () => {
             <span>Password</span>
             <input
               type="password"
-              className="input"
+              className="input w-full"
               placeholder="Password"
               {...register("password")}
             />
@@ -162,7 +162,7 @@ export const LoginForm: FC = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className={clsx("btn btn-neutral mt-2 w-full", {
+          className={clsx("btn btn-primary mt-2 w-full", {
             "btn-disabled": Object.keys(errors).length > 0,
           })}
         >
@@ -170,7 +170,7 @@ export const LoginForm: FC = () => {
           Login
         </button>
 
-        <p className="text-base-content/50 mt-2 text-center text-sm">
+        <p className="text-base-content/65 mt-2 text-center text-sm">
           Don&apos;t have an account?{" "}
           <a href={`/profile/register?next=${encodeURIComponent(next)}`} className="link">
             Register

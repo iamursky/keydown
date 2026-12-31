@@ -28,7 +28,7 @@ export const StreakBadge: FC = () => {
       title={label}
       className={clsx("flex items-center gap-1 font-bold", {
         "text-primary": isDoneToday,
-        "text-base-content/50": !isDoneToday,
+        "text-base-content/65": !isDoneToday,
       })}
     >
       <IconFlame size={20} aria-hidden="true" />

@@ -3,7 +3,6 @@
 import type { TSessionStats } from "@/types/stats";
 import type { FC } from "react";
 
-import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -17,17 +16,16 @@ import {
 
 import { useSession } from "@/api/getSession";
 import { useShareSession } from "@/api/sharedSession";
-import { HotkeyButton } from "@/components/HotkeyButton";
 import { KeyHeatmapCard } from "@/components/KeyHeatmapCard";
 import { LegalFooter } from "@/components/LegalFooter";
 import { NgramsCard } from "@/components/NgramsCard";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { SlowNgramsCard } from "@/components/SlowNgramsCard";
 import { StatsCard } from "@/components/StatsCard";
+import { AppHeader } from "@/containers/AppHeader";
 import { GoalsCard } from "@/containers/GoalsCard";
 import { PreferencesCard } from "@/containers/PreferencesCard";
 import { StreakCard } from "@/containers/StreakCard";
-import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -73,13 +71,11 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
   //#endregion
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-y-auto p-4 md:p-8">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 xl:gap-8">
+    <div className="flex h-dvh w-full flex-col overflow-y-auto p-4 md:px-8 md:py-5">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 md:gap-5">
         <Header onNewSession={handleNewSession} session={session} />
 
-        <div className="flex flex-1 flex-col gap-4 xl:gap-8">
-          <LoginCTACard />
-
+        <div className="flex flex-1 flex-col gap-4 md:gap-5">
           <StatsCard
             loading={!session}
             wpm={wpm}
@@ -90,6 +86,8 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
             accuracyGoal={accuracyGoal}
           />
 
+          <LoginCTACard />
+
           <StreakCard />
 
           <PerformanceCard
@@ -97,13 +95,13 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
             errorChartSnapshots={session?.errorChartSnapshots ?? []}
           />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
-            <div className="flex flex-col gap-4 lg:gap-8">
+          <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div className="flex flex-col gap-4 md:gap-5">
               <KeyHeatmapCard ngrams={ngrams} />
               <NgramsCard ngrams={ngrams} />
               <SlowNgramsCard ngrams={session?.slowNgrams ?? []} />
             </div>
-            <div className="flex flex-col gap-4 self-start lg:gap-8">
+            <div className="flex flex-col gap-4 self-start md:gap-5">
               <GoalsCard />
               <PreferencesCard />
             </div>
@@ -125,37 +123,22 @@ const Header: FC<IHeaderProps> = ({ onNewSession, session }) => {
   const isDesktop = useIsDesktop();
 
   return (
-    <header className="flex items-center justify-between">
-      <UserCard />
+    <AppHeader>
+      <ShareButton session={session} />
 
-      <div className="flex items-center gap-4">
-        <ShareButton session={session} />
-
-        <button
-          onKeyDown={(e) => e.preventDefault()}
-          onClick={onNewSession}
-          className={clsx("btn btn-sm btn-outline", {
-            "xl:hidden": isDesktop,
-          })}
-        >
-          New Session
-        </button>
-
-        <button
-          onKeyDown={(e) => e.preventDefault()}
-          onClick={onNewSession}
-          className={clsx("relative hidden", {
-            "xl:block xl:opacity-100": isDesktop,
-          })}
-        >
-          <HotkeyButton
-            buttonText="Enter"
-            buttonIcon={<IconArrowBack />}
-            labelText="New session"
-          />
-        </button>
-      </div>
-    </header>
+      <button
+        onKeyDown={(e) => e.preventDefault()}
+        onClick={onNewSession}
+        className="btn btn-sm btn-primary"
+      >
+        <span>
+          New <span className="hidden sm:inline">session</span>
+        </span>
+        {isDesktop && (
+          <IconArrowBack size={18} aria-hidden="true" className="hidden xl:block" />
+        )}
+      </button>
+    </AppHeader>
   );
 };
 
@@ -199,7 +182,7 @@ const ShareButton: FC<IShareButtonProps> = ({ session }) => {
       type="button"
       onKeyDown={(e) => e.preventDefault()}
       disabled={shareSession.isPending}
-      className="btn btn-sm btn-outline border-base-content/30"
+      className="btn btn-sm btn-outline"
       onClick={() => shareSession.mutate(session)}
     >
       <IconShare size={16} />
@@ -214,13 +197,13 @@ const LoginCTACard: FC = () => {
   if (loading || user) return null;
 
   return (
-    <article className="card bg-primary/10 border-primary border">
-      <div className="card-body flex-col gap-2 p-3 pl-4 sm:flex-row sm:items-center sm:justify-between sm:pl-6">
-        <p className="text-primary flex items-center gap-1">
+    <article className="card bg-base-300">
+      <div className="card-body flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <p className="flex items-center gap-2 text-base">
           <IconDeviceFloppy size={20} />
           Log in to save results
         </p>
-        <Link href="/profile/login" className="btn btn-primary btn-xs">
+        <Link href="/profile/login" className="btn btn-outline btn-sm">
           Log in / Register
         </Link>
       </div>

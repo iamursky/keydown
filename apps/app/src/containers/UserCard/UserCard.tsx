@@ -40,19 +40,15 @@ export const UserCard: FC = () => {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-1 leading-none">
+        <div className="hidden flex-col gap-1 leading-none md:flex">
           <p className="font-bold">{getUserName(user)}</p>
-          <p className="text-base-content/50 text-xs">{user.email}</p>
+          <p className="text-base-content/65 text-xs">{user.email}</p>
         </div>
         <StreakBadge />
       </div>
     </Link>
   ) : (
-    <Link
-      href="/profile/login"
-      aria-label="Log in"
-      className="btn btn-ghost text-base-content/50 hover:bg-primary/30 hover:text-primary h-10"
-    >
+    <Link href="/profile/login" aria-label="Log in" className="btn btn-ghost h-10">
       Log in
     </Link>
   );

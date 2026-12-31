@@ -5,7 +5,7 @@ import { IconChartScatter } from "@tabler/icons-react";
 import { Card } from "@/components/Card";
 
 export const SpeedVsAccuracyCardSkeleton: FC = () => (
-  <Card icon={IconChartScatter} title="Speed vs Accuracy">
+  <Card icon={IconChartScatter} title="Speed and accuracy">
     <div className="flex h-64 w-full flex-col">
       <div className="flex flex-1">
         <div className="flex flex-col justify-between pr-1">
