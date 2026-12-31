@@ -17,3 +17,6 @@ dist/
 
 # Secrets
 .secrets/
+
+# Agents' worktrees
+.claude/worktrees/

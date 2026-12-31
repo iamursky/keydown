@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "whiskers@whiskers": true
+  },
+  "extraKnownMarketplaces": {
+    "whiskers": {
+      "source": {
+        "source": "github",
+        "repo": "eternity-cat/whiskers"
+      }
+    }
+  }
+}

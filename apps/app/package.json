@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "design:check": "npx --yes @eternity-cat/whiskers@1.15.3 detect src"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
