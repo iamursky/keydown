@@ -103,8 +103,11 @@ export const LinkedProvidersCard: FC = () => {
           const isLoading = loadingId === config.id;
 
           return (
-            <li key={config.id} className="list-row items-center px-0">
-              <config.icon size={22} className="text-base-content/70" />
+            <li
+              key={config.id}
+              className="list-row items-center gap-2.5 px-0 not-last:after:inset-x-0 first:pt-1.5 last:pb-1.5"
+            >
+              <config.icon size={20} className="text-base-content/70" />
               <div className="list-col-grow text-sm font-medium">{config.name}</div>
               {isLinked ? (
                 <>
@@ -113,7 +116,7 @@ export const LinkedProvidersCard: FC = () => {
                   </span>
                   {canUnlink && (
                     <button
-                      className="btn btn-ghost btn-xs text-error"
+                      className="btn btn-ghost btn-xs text-error -mr-2"
                       disabled={loadingId !== null}
                       onClick={() => onUnlink(config)}
                     >

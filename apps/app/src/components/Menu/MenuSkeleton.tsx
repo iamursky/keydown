@@ -15,7 +15,7 @@ export const MenuSkeleton: FC<IMenuSkeletonProps> = ({ items }) => (
     {items.map(({ icon: Icon, label }, index) => (
       <li key={index}>
         <label className="-mx-2 flex items-center justify-between px-2">
-          <span className="text-base-content skeleton skeleton-text flex items-center gap-1">
+          <span className="text-base-content skeleton skeleton-text flex items-center gap-2.5">
             <Icon size={20} />
             {label}
           </span>

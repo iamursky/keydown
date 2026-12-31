@@ -1,37 +1,28 @@
 import type { FC } from "react";
 
-import {
-  IconFileTypeCsv,
-  IconFileTypePdf,
-  IconTrash,
-  IconUser,
-} from "@tabler/icons-react";
+import { IconBraces, IconFileTypeCsv, IconUpload, IconUser } from "@tabler/icons-react";
 
 import { Card } from "@/components/Card";
 
 export const AccountDataCardSkeleton: FC = () => (
   <Card icon={IconUser} title="Account Data">
-    <p className="text-base-content/65 mb-3 text-sm">
-      Download your complete typing history and analytics.
-    </p>
-    <div className="join">
-      <button className="btn btn-sm join-item btn-disabled gap-1.5">
-        <IconFileTypeCsv size={20} />
-        Export CSV
-      </button>
-      <button className="btn btn-sm join-item btn-disabled gap-1.5">
-        <IconFileTypePdf size={20} />
-        Export PDF
-      </button>
-    </div>
-
-    <ul className="menu menu-sm p-0">
-      <li>
-        <button className="btn btn-error btn-ghost btn-xs">
-          <IconTrash size={20} />
-          <span>Delete account</span>
-        </button>
-      </li>
+    <ul className="menu w-full gap-1 p-0">
+      {MENU_ITEMS.map(({ label, icon: Icon }) => (
+        <li key={label}>
+          <button className="-mx-2 flex items-center justify-between px-2" disabled>
+            <span className="flex items-center gap-2.5">
+              <Icon size={20} />
+              {label}
+            </span>
+          </button>
+        </li>
+      ))}
     </ul>
   </Card>
 );
+
+const MENU_ITEMS = [
+  { label: "Export CSV", icon: IconFileTypeCsv },
+  { label: "Export JSON", icon: IconBraces },
+  { label: "Import sessions", icon: IconUpload },
+];
