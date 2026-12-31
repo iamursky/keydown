@@ -12,7 +12,16 @@ import {
   IconCommand,
   IconCornerDownLeft,
   IconOption,
+  IconPlayerPlay,
+  IconPlayerStop,
+  IconPlayerTrackNext,
+  IconPlayerTrackPrev,
   IconSpace,
+  IconSun,
+  IconSunLow,
+  IconVolume,
+  IconVolume2,
+  IconVolume3,
 } from "@tabler/icons-react";
 
 interface IKeyboardProps {
@@ -99,46 +108,80 @@ export const Keyboard: FC<IKeyboardProps> = ({
   );
 };
 
-const KeyLegend: FC<IKeyboardKey> = ({ label, chars }) => {
+const KeyLegend: FC<IKeyboardKey> = ({ label, hold, chars, width = 1 }) => {
   const [char, shifted] = chars;
+  const isSpace = char === " " && !label;
 
-  const KeyIcon = char === " " && !label ? IconSpace : KEY_ICONS[label];
+  /* Like on a real keycap: the character with Shift is above the other one. */
+  const isPair = label === char && shifted && !isLetter(char);
+
+  return (
+    <span
+      className="flex max-w-full flex-col items-center"
+      style={{ gap: toUnits(0.06) }}
+    >
+      {isPair ? (
+        <>
+          <span style={{ fontSize: toUnits(0.26) }}>{shifted}</span>
+          <span style={{ fontSize: toUnits(0.26) }}>{char}</span>
+        </>
+      ) : (
+        <KeyName name={isSpace ? "space" : label} width={width} size={0.4} />
+      )}
+      {hold && (
+        <span className="opacity-60">
+          <KeyName name={hold} width={width} size={0.22} />
+        </span>
+      )}
+    </span>
+  );
+};
+
+interface IKeyNameProps {
+  name: string;
+  /** Of the key. */
+  width: number;
+  /** Of the icon. The text follows it. */
+  size: number;
+}
+
+const KeyName: FC<IKeyNameProps> = ({ name, width, size }) => {
+  const KeyIcon = KEY_ICONS[name];
 
   if (KeyIcon) {
     return (
       <KeyIcon
         /* Delete is Backspace that looks the other way. */
-        className={clsx({ "-scale-x-100": label === "del" })}
-        style={{ width: toUnits(0.4), height: toUnits(0.4) }}
+        className={clsx("block", { "-scale-x-100": name === "del" })}
+        style={{ width: toUnits(size), height: toUnits(size) }}
       />
     );
   }
 
-  /* Like on a real keycap: the character with Shift is above the other one. */
-  if (label === char && shifted && !isLetter(char)) {
-    return (
-      <span
-        className="flex flex-col items-center"
-        style={{ fontSize: toUnits(0.26), gap: toUnits(0.06) }}
-      >
-        <span>{shifted}</span>
-        <span>{char}</span>
-      </span>
-    );
-  }
+  const isChar = Array.from(name).length === 1;
+  const longestWord = Math.max(...name.split(" ").map((word) => word.length));
+  /* A letter is a bit wider than half of the font size. */
+  const fittingSize = (width * 0.84) / (longestWord * 0.58);
+  const fontSize = isChar
+    ? size * 0.9
+    : Math.max(MIN_FONT_SIZE, Math.min(size * 0.58, fittingSize));
 
   return (
     <span
-      className="max-w-full overflow-x-clip whitespace-nowrap"
-      style={{ fontSize: toUnits(label.length > 1 ? 0.23 : 0.36) }}
+      className="block max-w-full overflow-x-clip text-center"
+      style={{ fontSize: toUnits(Math.max(fontSize, MIN_FONT_SIZE)) }}
     >
-      {isLetter(label) ? label.toUpperCase() : label}
+      {isLetter(name) ? name.toUpperCase() : name}
     </span>
   );
 };
 
+/* In key widths. */
+const MIN_FONT_SIZE = 0.16;
+
 /* "esc" stays a word: its icon is little known. */
 const KEY_ICONS: Partial<Record<string, Icon>> = {
+  space: IconSpace,
   tab: IconArrowBarToRight,
   caps: IconArrowBigUpLine,
   shift: IconArrowBigUp,
@@ -148,6 +191,15 @@ const KEY_ICONS: Partial<Record<string, Icon>> = {
   back: IconBackspace,
   del: IconBackspace,
   enter: IconCornerDownLeft,
+  mute: IconVolume3,
+  "vol -": IconVolume2,
+  "vol +": IconVolume,
+  play: IconPlayerPlay,
+  next: IconPlayerTrackNext,
+  prev: IconPlayerTrackPrev,
+  stop: IconPlayerStop,
+  "bright -": IconSunLow,
+  "bright +": IconSun,
 };
 
 /** The bump that the index finger finds without looking. */
@@ -156,7 +208,7 @@ const HomeMark: FC = () => (
     className="rounded-full bg-current opacity-50"
     style={{
       position: "absolute",
-      bottom: toUnits(0.12),
+      bottom: toUnits(0.09),
       width: toUnits(0.22),
       height: toUnits(0.045),
     }}

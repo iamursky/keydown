@@ -223,7 +223,7 @@ const FEATURE_GROUPS: IFeatureGroup[] = [
         text: "Standard, split or the real shape of Moonlander, Voyager, ErgoDox EZ and Planck EZ, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress.",
       },
       {
-        name: "Connect your ZSA keyboard (beta)",
+        name: "Connect your ZSA keyboard",
         text: "See your own Oryx layout with all its layers, live. Works in Chrome and other browsers with WebHID.",
       },
     ],

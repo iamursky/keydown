@@ -14,6 +14,8 @@ export interface IKeyboardKey {
   /** The top edge goes up to a point, like on the big thumb key of Moonlander. */
   isPeaked?: boolean;
   label: string;
+  /** What the key does while it is held, if that is something else. */
+  hold?: string;
   /** What the key types without and with Shift. */
   chars: string[];
   role?: "shift" | "space" | "enter";
