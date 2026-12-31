@@ -64,6 +64,28 @@ describe("getZsaKeys", () => {
     expect(enter).toMatchObject({ label: "enter", chars: ["\n"] });
   });
 
+  it("shows both actions of a key that can be held", () => {
+    const key = getZsaKeys(LAYOUT, 0)?.[24];
+
+    expect(key).toMatchObject({ label: "enter", hold: "L1" });
+    expect(getZsaKeys(LAYOUT, 0)?.[51].hold).toBeUndefined();
+  });
+
+  it("shows macros and own labels, and what is below an empty key", () => {
+    const layout = makeLayout(
+      [KEY_A, KEY_F, KEY_J],
+      [
+        [13, { tap: { code: "KC_TRANSPARENT", macro: {} } }],
+        [16, { tap: null }],
+        [39, { tap: { code: "KC_A" }, customLabel: "Mine" }],
+      ],
+    );
+    const keys = getZsaKeys(layout, 1) ?? [];
+
+    expect([13, 16, 39].map((i) => keys[i].label)).toEqual(["macro", "f", "Mine"]);
+    expect(keys[13].chars).toEqual([]);
+  });
+
   it("does not draw keys that don't fit the keyboard", () => {
     expect(getZsaKeys({ ...LAYOUT, geometry: "moonlander" }, 0)).toBeNull();
     expect(getZsaKeys(LAYOUT, 7)).toBeNull();

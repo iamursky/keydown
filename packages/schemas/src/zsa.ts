@@ -21,6 +21,10 @@ const ZsaActionSchema = z.object({
   /** The layer that the key switches to. */
   layer: z.number().int().nullish(),
   modifiers: z.record(z.string(), z.boolean()).nullish(),
+  /** What a one-shot key holds, such as MOD_LSFT. */
+  modifier: z.string().nullish(),
+  /** Only whether it is there: a macro can type private things. */
+  macro: z.object({}).nullish(),
 });
 
 export type TZsaAction = z.infer<typeof ZsaActionSchema>;
@@ -28,7 +32,10 @@ export type TZsaAction = z.infer<typeof ZsaActionSchema>;
 const ZsaKeySchema = z.object({
   tap: ZsaActionSchema.nullish(),
   hold: ZsaActionSchema.nullish(),
+  doubleTap: ZsaActionSchema.nullish(),
+  tapHold: ZsaActionSchema.nullish(),
   customLabel: z.string().nullish(),
+  emoji: z.string().nullish(),
 });
 
 export type TZsaKey = z.infer<typeof ZsaKeySchema>;

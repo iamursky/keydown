@@ -16,6 +16,7 @@ describe("ZsaService", () => {
     const key = {
       tap: { code: "KC_A", layer: null, color: "#fff", modifiers: null },
       hold: { code: "MO", layer: 1 },
+      doubleTap: { code: "KC_TRANSPARENT", macro: { keys: ["KC_S"] } },
       glowColor: null,
       customLabel: null,
     };
@@ -45,6 +46,8 @@ describe("ZsaService", () => {
             {
               tap: { code: "KC_A", layer: null, modifiers: null },
               hold: { code: "MO", layer: 1 },
+              /* What a macro types stays private. */
+              doubleTap: { code: "KC_TRANSPARENT", macro: {} },
               customLabel: null,
             },
           ],
