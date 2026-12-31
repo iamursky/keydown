@@ -44,13 +44,13 @@ const SettingsPage: NextPage = async () => {
       <div className="grid grid-cols-1 gap-4 py-4 md:gap-5 md:py-5 lg:grid-cols-2">
         <div className="flex flex-col gap-4 md:gap-5">
           <AccountCard />
+          <LeaderboardJoinCard />
           <LinkedProvidersCard />
           <AccountDataCard />
         </div>
         <div className="flex flex-col gap-4 md:gap-5">
           <EmailCard />
           <PasswordCard />
-          <LeaderboardJoinCard />
         </div>
       </div>
     </HydrationBoundary>

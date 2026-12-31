@@ -36,7 +36,7 @@ export const Menu: FC<TMenuProps> = (props) => {
             <li key={item.id}>
               <label className="-mx-2 flex items-center justify-between px-2">
                 <span
-                  className={clsx("flex items-center gap-1", {
+                  className={clsx("flex items-center gap-2.5", {
                     "cursor-not-allowed opacity-50": item.disabled,
                     "text-warning": item.color === "warning",
                     "text-error": item.color === "error",
@@ -64,12 +64,12 @@ export const Menu: FC<TMenuProps> = (props) => {
       {props.items.map((item) => (
         <li key={item.id}>
           <button
-            className="flex items-center justify-between"
+            className="-mx-2 flex items-center justify-between px-2"
             disabled={item.disabled}
             onClick={() => props.onSelect(item)}
           >
             <span
-              className={clsx("flex items-center gap-1", {
+              className={clsx("flex items-center gap-2.5", {
                 "text-warning": item.color === "warning",
                 "text-error": item.color === "error",
               })}
