@@ -63,7 +63,14 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   const lastTypedSessionRef = useRef<TypingSession | null>(null);
 
   const { preferences } = usePreferences();
-  const { errorMode, wordFrequency, wordsPerSession } = preferences;
+  const {
+    errorMode,
+    useNumbers,
+    usePunctuation,
+    useSymbols,
+    wordFrequency,
+    wordsPerSession,
+  } = preferences;
 
   const [historyStartDate, historyEndDate] = periodDateRange("month", useToday());
   const historyStats = useDailyStats({
@@ -73,8 +80,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const settingsRef = useRefState({
     errorMode,
-    wordFrequency,
-    wordsPerSession,
+    text: { useNumbers, usePunctuation, useSymbols, wordFrequency, wordsPerSession },
     historyDays: historyStats.data ?? [],
   });
 
@@ -85,7 +91,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   //#region Actions
   const getNextText = useCallback(
     (session: TypingSession | null, excludeWords: string[]) => {
-      const { historyDays, wordFrequency, wordsPerSession } = settingsRef.current;
+      const { historyDays, text } = settingsRef.current;
 
       const history = {
         days: historyDays,
@@ -94,8 +100,7 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       };
 
       return generateText({
-        wordFrequency,
-        wordsPerSession,
+        ...text,
         excludeWords,
         ngrams: getTargetNgrams(
           session?.ngramStats ?? new Map(),
@@ -152,7 +157,15 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(() => {
     resetRef.current();
-  }, [resetRef, errorMode, wordFrequency, wordsPerSession]);
+  }, [
+    resetRef,
+    errorMode,
+    useNumbers,
+    usePunctuation,
+    useSymbols,
+    wordFrequency,
+    wordsPerSession,
+  ]);
 
   /* The first text is generated before the history arrives. Replace it once
    * the history is known, but never under a user who has started typing. */

@@ -25,6 +25,10 @@ export const UserProfileSchema = z.object({
   wordsPerSession: z.number(),
   preferHighlightErrors: z.boolean(),
   errorMode: ErrorModeSchema.optional(),
+  /* What the texts have besides lowercase words. */
+  usePunctuation: z.boolean().optional(),
+  useNumbers: z.boolean().optional(),
+  useSymbols: z.boolean().optional(),
   /* Off until the user joins: the leaderboard is public. */
   showOnLeaderboard: z.boolean().optional(),
 
@@ -51,6 +55,9 @@ export const UpdateProfileSchema = z
     wordsPerSession: z.number().min(1),
     preferHighlightErrors: z.boolean(),
     errorMode: ErrorModeSchema,
+    usePunctuation: z.boolean(),
+    useNumbers: z.boolean(),
+    useSymbols: z.boolean(),
     showOnLeaderboard: z.boolean(),
   })
   .partial();

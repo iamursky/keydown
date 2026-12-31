@@ -28,6 +28,9 @@ interface IPreferences {
   wordsPerSession: number;
   highlightErrors: boolean;
   errorMode: TErrorMode;
+  usePunctuation: boolean;
+  useNumbers: boolean;
+  useSymbols: boolean;
 }
 
 interface IUsePreferences {
@@ -57,6 +60,9 @@ export function usePreferences(): IUsePreferences {
       wordsPerSession: saved?.wordsPerSession ?? DEFAULT_WORDS_PER_SESSION,
       highlightErrors: saved?.preferHighlightErrors ?? DEFAULT_HIGHLIGHT_ERRORS,
       errorMode: saved?.errorMode ?? DEFAULT_ERROR_MODE,
+      usePunctuation: saved?.usePunctuation ?? false,
+      useNumbers: saved?.useNumbers ?? false,
+      useSymbols: saved?.useSymbols ?? false,
     };
   }, [user, userProfile.data, guestSnapshot]);
 

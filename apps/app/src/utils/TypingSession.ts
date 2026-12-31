@@ -268,12 +268,15 @@ export class TypingSession {
     }
 
     this.lastLetterTime = now;
-    this.letters = [...this.letters, char].slice(-(TRAIN_NGRAM_MAX - 1));
+    this.letters = [...this.letters, char.toLowerCase()].slice(-(TRAIN_NGRAM_MAX - 1));
   }
 
-  /** Returns the longest n-gram that the mistake belongs to. */
+  /**
+   * Returns the longest n-gram that the mistake belongs to. A digit or a symbol
+   * stands for itself: what matters is the key, not the letters before it.
+   */
   private recordMistake(expected: string): string | undefined {
-    const ngrams = isLetter(expected) ? this.getNgramsEndingWith(expected) : [];
+    const ngrams = isLetter(expected) ? this.getNgramsEndingWith(expected) : [expected];
 
     for (const ngram of ngrams) this.getNgramStats(ngram).errors += 1;
 
@@ -283,7 +286,9 @@ export class TypingSession {
   }
 
   private getNgramsEndingWith(char: string): string[] {
-    return this.letters.map((_, i) => this.letters.slice(-(i + 1)).join("") + char);
+    return this.letters.map(
+      (_, i) => this.letters.slice(-(i + 1)).join("") + char.toLowerCase(),
+    );
   }
 
   private getNgramStats(ngram: string): INgramStats {
