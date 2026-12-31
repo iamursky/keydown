@@ -36,6 +36,16 @@ describe("getKeyboardKeys", () => {
       }
     }
   });
+
+  it("leaves no gaps inside the columns of the split shape", () => {
+    const columns = Map.groupBy(getKeyboardKeys("qwerty", "split"), ({ x }) => x);
+
+    for (const keys of columns.values()) {
+      const tops = keys.map(({ y }) => y).sort((a, b) => a - b);
+
+      tops.forEach((top, i) => expect(top).toBeCloseTo(tops[0] + i));
+    }
+  });
 });
 
 describe("getKeysForChar", () => {
