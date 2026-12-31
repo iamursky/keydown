@@ -1,6 +1,7 @@
 "use client";
 
 import type { TSessionStats } from "@/types/stats";
+import type { TCharMark } from "@/utils/TypingSession";
 import type { IAuthUser } from "@keydown/schemas";
 import type { FC, InputEvent } from "react";
 
@@ -267,28 +268,31 @@ export const CSRTrainerPage: FC = () => {
             />
           )}
           <p
-            className="text-center text-xl leading-relaxed tracking-wide sm:text-2xl md:text-4xl"
+            className={clsx(
+              "text-center leading-relaxed tracking-wide",
+              text.length > LONG_TEXT_LENGTH
+                ? "text-base sm:text-lg md:text-2xl"
+                : "text-xl sm:text-2xl md:text-4xl",
+            )}
             onClick={() =>
               isKeyboardOpen
                 ? hiddenInputRef.current?.blur()
                 : hiddenInputRef.current?.focus()
             }
           >
-            {Array.from(text).map((char, ci) => (
-              <span
-                key={ci}
-                className={clsx("transition-colors duration-150", {
-                  "text-primary/35":
-                    ci < marks.length && (!highlightErrors || marks[ci] === "correct"),
-                  "text-error/50": highlightErrors && marks[ci] === "error",
-                  "text-warning/50": highlightErrors && marks[ci] === "fixed",
-                  "text-primary": ci === marks.length && char !== " " && !isBlocked,
-                  "text-error": ci === marks.length && isBlocked,
-                  "border-primary inline-block border-b-2 align-baseline leading-none":
-                    ci === marks.length && char === " ",
-                })}
-              >
-                {ci === marks.length && char === " " ? "\u00a0" : char}
+            {splitByWords(text).map(({ start, chars }) => (
+              /* A line must not break inside of "->" or "../name". */
+              <span key={start} className={clsx({ "whitespace-nowrap": chars !== " " })}>
+                {Array.from(chars).map((char, i) => (
+                  <TextChar
+                    key={i}
+                    char={char}
+                    mark={marks[start + i]}
+                    isCurrent={start + i === marks.length}
+                    isBlocked={isBlocked}
+                    highlightErrors={highlightErrors}
+                  />
+                ))}
               </span>
             ))}
           </p>
@@ -305,6 +309,58 @@ export const CSRTrainerPage: FC = () => {
     </div>
   );
 };
+
+interface ITextCharProps {
+  char: string;
+  /** Undefined until the character is typed. */
+  mark?: TCharMark;
+  isCurrent: boolean;
+  isBlocked: boolean;
+  highlightErrors: boolean;
+}
+
+const TextChar: FC<ITextCharProps> = ({
+  char,
+  mark,
+  isCurrent,
+  isBlocked,
+  highlightErrors,
+}) => {
+  const isCurrentSpace = isCurrent && char === " ";
+
+  return (
+    <span
+      data-char
+      className={clsx("transition-colors duration-150", {
+        "text-primary/35": mark && (!highlightErrors || mark === "correct"),
+        "text-error/50": highlightErrors && mark === "error",
+        "text-warning/50": highlightErrors && mark === "fixed",
+        "text-primary": isCurrent && !isCurrentSpace && !isBlocked,
+        "text-error": isCurrent && isBlocked,
+        "border-primary inline-block border-b-2 align-baseline leading-none":
+          isCurrentSpace,
+      })}
+    >
+      {isCurrentSpace ? "\u00a0" : char}
+    </span>
+  );
+};
+
+interface ITextPart {
+  start: number;
+  chars: string;
+}
+
+/** Splits the text into words and the spaces between them. */
+function splitByWords(text: string): ITextPart[] {
+  return Array.from(text.matchAll(/ |[^ ]+/g), (match) => ({
+    start: match.index,
+    chars: match[0],
+  }));
+}
+
+/* A longer text needs a smaller font to fit on the screen. */
+const LONG_TEXT_LENGTH = 350;
 
 async function persistSession(
   sessionData: TSessionStats,

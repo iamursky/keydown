@@ -16,6 +16,17 @@ export const TrainSettingsSkeleton: FC = () => (
       ))}
       <span className="text-base-content/50 ml-1 text-xs">words</span>
     </div>
+    <div className="flex items-center">
+      {["Punctuation", "Numbers", "Symbols"].map((label) => (
+        <button
+          key={label}
+          disabled
+          className="btn btn-ghost btn-xs skeleton font-normal"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
     <button disabled className="btn btn-ghost btn-xs skeleton font-normal">
       Stop on typo
     </button>

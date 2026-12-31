@@ -144,6 +144,19 @@ describe("TypingSession", () => {
     });
   });
 
+  it("remembers a mistyped symbol by itself and ignores the case of letters", () => {
+    const { session, press } = start({ text: "The (cat)", stopOnError: true });
+
+    press("Thxe 9(cat0)");
+
+    expect(session.getResult().ngrams.map(({ ngram }) => ngram)).toEqual([
+      "he",
+      "the",
+      "(",
+      ")",
+    ]);
+  });
+
   it("adds a chart point for every second", () => {
     const { session, press, now } = start({ text: "abcdefghijklmnopqrstuvwxyz" });
 

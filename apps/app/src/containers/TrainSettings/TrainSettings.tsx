@@ -10,7 +10,8 @@ import { usePreferences } from "@/hooks/usePreferences";
 /** The settings people change between sessions, right above the text. */
 export const TrainSettings: FC = () => {
   const { preferences, updatePreferences } = usePreferences();
-  const { errorMode, wordsPerSession } = preferences;
+  const { errorMode, useNumbers, usePunctuation, useSymbols, wordsPerSession } =
+    preferences;
 
   const stopsOnTypo = errorMode === "stop";
 
@@ -27,6 +28,30 @@ export const TrainSettings: FC = () => {
           </SettingButton>
         ))}
         <span className="text-base-content/50 ml-1 text-xs">words</span>
+      </div>
+
+      <div role="group" aria-label="Text" className="flex items-center">
+        <SettingButton
+          isActive={usePunctuation}
+          title="Capital letters, commas, periods and quotes"
+          onClick={() => updatePreferences({ usePunctuation: !usePunctuation })}
+        >
+          Punctuation
+        </SettingButton>
+        <SettingButton
+          isActive={useNumbers}
+          title="Numbers between the words"
+          onClick={() => updatePreferences({ useNumbers: !useNumbers })}
+        >
+          Numbers
+        </SettingButton>
+        <SettingButton
+          isActive={useSymbols}
+          title="Brackets, operators and other symbols from code"
+          onClick={() => updatePreferences({ useSymbols: !useSymbols })}
+        >
+          Symbols
+        </SettingButton>
       </div>
 
       <SettingButton
