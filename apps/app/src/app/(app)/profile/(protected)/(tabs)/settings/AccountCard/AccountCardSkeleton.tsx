@@ -27,8 +27,8 @@ export const AccountCardSkeleton: FC = () => (
     <div className="border-base-content/30 border-t pt-2">
       <ul className="menu w-full gap-1 p-0">
         <li>
-          <button className="flex items-center justify-between" disabled>
-            <span className="text-error flex items-center gap-1">
+          <button className="-mx-2 flex items-center justify-between px-2" disabled>
+            <span className="text-error flex items-center gap-2.5">
               <IconTrash size={20} />
               Delete account
             </span>
