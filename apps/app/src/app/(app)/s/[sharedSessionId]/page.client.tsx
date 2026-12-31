@@ -10,8 +10,10 @@ import { KeyHeatmapCard } from "@/components/KeyHeatmapCard";
 import { LegalFooter } from "@/components/LegalFooter";
 import { NgramsCard } from "@/components/NgramsCard";
 import { PerformanceCard } from "@/components/PerformanceCard";
+import { SlowNgramsCard } from "@/components/SlowNgramsCard";
 import { StatsCard } from "@/components/StatsCard";
 import { SharedSessionOwnerCard } from "@/containers/SharedSessionOwnerCard";
+import { getSessionWpm } from "@/utils/getSessionWpm";
 
 export const CSRSharedSessionPage: FC = () => {
   const { sharedSessionId } = useParams<{ sharedSessionId: string }>();
@@ -41,7 +43,7 @@ export const CSRSharedSessionPage: FC = () => {
         <div className="flex flex-1 flex-col gap-4 xl:gap-8">
           <StatsCard
             loading={!session}
-            wpm={session?.wpm ?? 0}
+            wpm={session ? getSessionWpm(session) : 0}
             accuracy={session?.accuracy ?? 0}
             totalWords={session?.totalWords ?? 0}
             errors={errors}
@@ -54,8 +56,9 @@ export const CSRSharedSessionPage: FC = () => {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
             <NgramsCard ngrams={ngrams} />
-            <div className="self-start">
+            <div className="flex flex-col gap-4 self-start lg:gap-8">
               <KeyHeatmapCard ngrams={ngrams} />
+              <SlowNgramsCard ngrams={session?.slowNgrams ?? []} />
             </div>
           </div>
         </div>

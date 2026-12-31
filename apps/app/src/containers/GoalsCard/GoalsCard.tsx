@@ -1,47 +1,32 @@
 "use client";
 
-import type { TUpdateProfile } from "@/types/profile";
 import type { FC } from "react";
 
 import { IconGauge, IconPercentage, IconTargetArrow } from "@tabler/icons-react";
 
-import { useUserProfile } from "@/api/getUserProfile";
-import { useUpdateProfile } from "@/api/updateProfile";
 import { Card } from "@/components/Card";
 import { Range } from "@/components/Range";
 import {
   ACCURACY_GOAL_MAX,
   ACCURACY_GOAL_MIN,
   ACCURACY_GOAL_STEP,
-  DEFAULT_ACCURACY_GOAL,
-  DEFAULT_WPM_GOAL,
   WPM_GOAL_MAX,
   WPM_GOAL_MIN,
   WPM_GOAL_STEP,
 } from "@/constants/profile";
-import { useAuth } from "@/contexts/auth";
+import { usePreferences } from "@/hooks/usePreferences";
 import { useServerState } from "@/hooks/useServerState";
 
 export const GoalsCard: FC = () => {
-  const userProfile = useUserProfile();
-  const updateUserProfile = useUpdateProfile();
-  const { user } = useAuth();
+  const { preferences, updatePreferences } = usePreferences();
 
-  // Anonymous visitors (e.g. on a session result page) have no profile to save to.
-  const saveProfile = (data: TUpdateProfile) => {
-    if (user) updateUserProfile.mutate(data);
-  };
-
-  const [wpmGoal, setWpmGoal] = useServerState<number>(
-    userProfile.data?.wpmGoal,
-    DEFAULT_WPM_GOAL,
-    (wpmGoal) => saveProfile({ wpmGoal }),
+  const [wpmGoal, setWpmGoal] = useServerState<number>(preferences.wpmGoal, (wpmGoal) =>
+    updatePreferences({ wpmGoal }),
   );
 
   const [accuracyGoal, setAccuracyGoal] = useServerState<number>(
-    userProfile.data?.accuracyGoal,
-    DEFAULT_ACCURACY_GOAL,
-    (accuracyGoal) => saveProfile({ accuracyGoal }),
+    preferences.accuracyGoal,
+    (accuracyGoal) => updatePreferences({ accuracyGoal }),
   );
 
   return (

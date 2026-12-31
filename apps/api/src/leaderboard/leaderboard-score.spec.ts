@@ -16,6 +16,8 @@ function makeDay(date: string, wpm: number, sessionCount = 5, accuracy = 95): TS
     sessionCount,
     wpmSum: wpm * sessionCount,
     accuracySum: accuracy * sessionCount,
+    totalWords: 20 * sessionCount,
+    correctKeystrokes: 100 * sessionCount,
   };
 }
 
@@ -47,6 +49,16 @@ describe("getScore", () => {
       accuracy: 95,
       gain: 7,
     });
+  });
+
+  it("converts speeds saved before WPM counted five characters as a word", () => {
+    const long = { totalWords: 100, correctKeystrokes: 600 };
+    const days = [
+      { ...makeDay("2026-12-01", 50), ...long },
+      { ...makeDay("2026-12-31", 60), ...long },
+    ];
+
+    expect(getScore(days, WEEK)).toMatchObject({ wpm: 60, gain: 0 });
   });
 
   it("has no gain without enough sessions on either side", () => {

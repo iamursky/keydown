@@ -3,9 +3,9 @@ import type { FC } from "react";
 
 import {
   IconAdjustmentsHorizontalFilled,
+  IconHandStop,
   IconList,
   IconScanLetterA,
-  IconTarget,
   IconTypography,
 } from "@tabler/icons-react";
 
@@ -38,7 +38,7 @@ const menuItems: IMenuSkeletonItem[] = [
     icon: IconScanLetterA,
   },
   {
-    label: "N-gram drill mode",
-    icon: IconTarget,
+    label: "Stop on typo",
+    icon: IconHandStop,
   },
 ];

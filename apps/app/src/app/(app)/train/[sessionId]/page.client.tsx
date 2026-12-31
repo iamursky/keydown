@@ -16,23 +16,23 @@ import {
 } from "@tabler/icons-react";
 
 import { useSession } from "@/api/getSession";
-import { useUserProfile } from "@/api/getUserProfile";
 import { useShareSession } from "@/api/sharedSession";
 import { HotkeyButton } from "@/components/HotkeyButton";
 import { KeyHeatmapCard } from "@/components/KeyHeatmapCard";
 import { LegalFooter } from "@/components/LegalFooter";
 import { NgramsCard } from "@/components/NgramsCard";
 import { PerformanceCard } from "@/components/PerformanceCard";
+import { SlowNgramsCard } from "@/components/SlowNgramsCard";
 import { StatsCard } from "@/components/StatsCard";
-import { DEFAULT_ACCURACY_GOAL, DEFAULT_WPM_GOAL } from "@/constants/profile";
 import { GoalsCard } from "@/containers/GoalsCard";
 import { PreferencesCard } from "@/containers/PreferencesCard";
 import { StreakCard } from "@/containers/StreakCard";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { usePreferences } from "@/hooks/usePreferences";
 import { useRefState } from "@/hooks/useRefState";
-import { median } from "@/utils/median";
+import { getSessionWpm } from "@/utils/getSessionWpm";
 
 interface ICSRTrainSessionPageProps {
   sessionId: string;
@@ -44,19 +44,15 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
   const sessionQuery = useSession(sessionId);
   const session = sessionQuery.data ?? null;
 
-  const userProfile = useUserProfile();
-  const wpmGoal = userProfile.data?.wpmGoal ?? DEFAULT_WPM_GOAL;
-  const accuracyGoal = userProfile.data?.accuracyGoal ?? DEFAULT_ACCURACY_GOAL;
+  const { preferences } = usePreferences();
+  const { wpmGoal, accuracyGoal } = preferences;
 
   const ngrams = session?.ngrams ?? [];
   const totalKeystrokes = session?.totalKeystrokes ?? 0;
   const correctKeystrokes = session?.correctKeystrokes ?? 0;
   const errors = Math.max(0, totalKeystrokes - correctKeystrokes);
 
-  const wpm = useMemo(() => {
-    if (!session) return 0;
-    return session.wpm || median(session.wpmChartSnapshots.map((s) => s.wpm));
-  }, [session]);
+  const wpm = session ? getSessionWpm(session) : 0;
 
   const handleNewSession = useCallback(() => {
     router.push("/train");
@@ -105,6 +101,7 @@ export const CSRTrainSessionPage: FC<ICSRTrainSessionPageProps> = ({ sessionId }
             <div className="flex flex-col gap-4 lg:gap-8">
               <KeyHeatmapCard ngrams={ngrams} />
               <NgramsCard ngrams={ngrams} />
+              <SlowNgramsCard ngrams={session?.slowNgrams ?? []} />
             </div>
             <div className="flex flex-col gap-4 self-start lg:gap-8">
               <GoalsCard />

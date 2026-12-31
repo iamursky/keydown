@@ -1,7 +1,10 @@
 import type { FC } from "react";
 
+import { TrainSettingsSkeleton } from "@/containers/TrainSettings";
+
 const TrainerLoading: FC = () => (
   <div className="flex h-dvh w-full flex-col gap-4 p-4 md:gap-6 md:p-8">
+    <TrainSettingsSkeleton />
     <div className="relative mx-auto flex w-full max-w-4xl flex-1 items-center justify-center">
       <div className="flex w-full flex-wrap justify-center gap-3">
         {[

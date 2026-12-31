@@ -4,8 +4,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useRefState } from "@/hooks/useRefState";
 
 export function useServerState<T>(
-  serverValue: T | undefined,
-  defaultValue: T,
+  savedValue: T,
   onSave: (value: T) => void,
   delay = 500,
 ): [T, (value: T) => void] {
@@ -18,5 +17,5 @@ export function useServerState<T>(
     onSaveRef.current(debouncedValue);
   }, [debouncedValue, onSaveRef]);
 
-  return [localValue ?? serverValue ?? defaultValue, (v: T) => setLocalValue(v)];
+  return [localValue ?? savedValue, (v: T) => setLocalValue(v)];
 }

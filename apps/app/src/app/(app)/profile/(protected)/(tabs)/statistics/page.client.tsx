@@ -4,20 +4,21 @@ import type { TNgramEntry } from "@/types/stats";
 import type { FC } from "react";
 
 import { useMemo } from "react";
+import { toStandardWpm } from "@keydown/schemas";
 
 import { useDailyStats } from "@/api/getDailyStats";
 import { useSessionsByDateRange } from "@/api/getSessionsByDateRange";
-import { useUserProfile } from "@/api/getUserProfile";
 import { AggregateNgramsCard } from "@/components/AggregateNgramsCard";
 import { AggregateStatsCard } from "@/components/AggregateStatsCard";
 import { PeriodChart } from "@/components/PeriodChart";
 import { ProgressCard } from "@/components/ProgressCard";
 import { SpeedVsAccuracyCard } from "@/components/SpeedVsAccuracyCard";
-import { DEFAULT_ACCURACY_GOAL, DEFAULT_WPM_GOAL } from "@/constants/profile";
 import { GoalsCard } from "@/containers/GoalsCard";
 import { PreferencesCard } from "@/containers/PreferencesCard";
 import { StreakCard } from "@/containers/StreakCard";
 import { useStats } from "@/contexts/stats";
+import { usePreferences } from "@/hooks/usePreferences";
+import { getSessionWpm } from "@/utils/getSessionWpm";
 
 const TOP_N_NGRAMS = 8;
 const MIN_WORDS_FOR_SCATTER = 15;
@@ -41,10 +42,9 @@ export const CSRStatisticsPage: FC = () => {
 
   const dailyStats = useDailyStats({ startDate, endDate });
   const periodSessionsQuery = useSessionsByDateRange({ startDate, endDate });
-  const userProfile = useUserProfile();
+  const { preferences } = usePreferences();
 
-  const wpmGoal = userProfile.data?.wpmGoal ?? DEFAULT_WPM_GOAL;
-  const accuracyGoal = userProfile.data?.accuracyGoal ?? DEFAULT_ACCURACY_GOAL;
+  const { wpmGoal, accuracyGoal } = preferences;
 
   //#region Aggregate stats (StatsCard)
   const aggregateStats = useMemo(() => {
@@ -58,7 +58,7 @@ export const CSRStatisticsPage: FC = () => {
     let words = 0;
 
     for (const day of dailyStats.data) {
-      wpmSum += day.wpmSum;
+      wpmSum += toStandardWpm(day.wpmSum, day);
       accuracySum += day.accuracySum;
       sessions += day.sessionCount;
       words += day.totalWords;
@@ -111,7 +111,7 @@ export const CSRStatisticsPage: FC = () => {
         if (!months[key]) months[key] = { wpmSum: 0, accuracySum: 0, count: 0 };
         const stats = statsMap.get(dateStr);
         if (stats && stats.sessionCount > 0) {
-          months[key].wpmSum += stats.wpmSum / stats.sessionCount;
+          months[key].wpmSum += toStandardWpm(stats.wpmSum, stats) / stats.sessionCount;
           months[key].accuracySum += stats.accuracySum / stats.sessionCount;
           months[key].count += 1;
         }
@@ -145,7 +145,7 @@ export const CSRStatisticsPage: FC = () => {
 
       return {
         day: label,
-        wpm: Math.round(stats.wpmSum / stats.sessionCount),
+        wpm: Math.round(toStandardWpm(stats.wpmSum, stats) / stats.sessionCount),
         accuracy: Math.round(stats.accuracySum / stats.sessionCount),
       };
     });
@@ -175,7 +175,7 @@ export const CSRStatisticsPage: FC = () => {
           ? 1
           : SCATTER_MIN_OPACITY + (1 - SCATTER_MIN_OPACITY) * (i / (sessions.length - 1));
 
-      return { wpm: s.wpm, accuracy, opacity };
+      return { wpm: getSessionWpm(s), accuracy, opacity };
     });
 
     const wpms = points.map((p) => p.wpm);

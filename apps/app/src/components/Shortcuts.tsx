@@ -6,9 +6,10 @@ interface IShortcutsProps {
 
 const SHORTCUTS: [string, string][] = [
   ["P", "Profile"],
-  ["H", "Toggle helpers"],
   ["Enter", "Finish / Start session"],
   ["Esc", "Reset session"],
+  ["Backspace", "Fix a typo"],
+  ["Ctrl / ⌥ Backspace", "Erase a word"],
 ];
 
 export const Shortcuts: FC<IShortcutsProps> = ({ onClose }) => (
