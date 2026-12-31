@@ -1,7 +1,19 @@
 import type { IKeyboardKey } from "@/utils/keyboards";
+import type { Icon } from "@tabler/icons-react";
 import type { CSSProperties, FC, ReactNode } from "react";
 
 import { clsx } from "clsx";
+import {
+  IconArrowBarToRight,
+  IconArrowBigUp,
+  IconArrowBigUpLine,
+  IconBackspace,
+  IconChevronUp,
+  IconCommand,
+  IconCornerDownLeft,
+  IconOption,
+  IconSpace,
+} from "@tabler/icons-react";
 
 interface IKeyboardProps {
   keys: IKeyboardKey[];
@@ -88,6 +100,18 @@ export const Keyboard: FC<IKeyboardProps> = ({
 const KeyLegend: FC<IKeyboardKey> = ({ label, chars }) => {
   const [char, shifted] = chars;
 
+  const KeyIcon = char === " " && !label ? IconSpace : KEY_ICONS[label];
+
+  if (KeyIcon) {
+    return (
+      <KeyIcon
+        /* Delete is Backspace that looks the other way. */
+        className={clsx({ "-scale-x-100": label === "del" })}
+        style={{ width: toUnits(0.4), height: toUnits(0.4) }}
+      />
+    );
+  }
+
   /* Like on a real keycap: the character with Shift is above the other one. */
   if (label === char && shifted && !isLetter(char)) {
     return (
@@ -109,6 +133,19 @@ const KeyLegend: FC<IKeyboardKey> = ({ label, chars }) => {
       {isLetter(label) ? label.toUpperCase() : label}
     </span>
   );
+};
+
+/* "esc" stays a word: its icon is little known. */
+const KEY_ICONS: Partial<Record<string, Icon>> = {
+  tab: IconArrowBarToRight,
+  caps: IconArrowBigUpLine,
+  shift: IconArrowBigUp,
+  ctrl: IconChevronUp,
+  alt: IconOption,
+  cmd: IconCommand,
+  back: IconBackspace,
+  del: IconBackspace,
+  enter: IconCornerDownLeft,
 };
 
 /** The bump that the index finger finds without looking. */

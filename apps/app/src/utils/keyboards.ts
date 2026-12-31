@@ -229,7 +229,7 @@ const SPLIT_EXTRA_KEYS: IKeyboardKey[] = [
   {
     id: "space",
     x: 5,
-    y: 4.6,
+    y: 4.3,
     label: "",
     chars: [" "],
     role: "space",
@@ -238,7 +238,7 @@ const SPLIT_EXTRA_KEYS: IKeyboardKey[] = [
   {
     id: "enter",
     x: 8,
-    y: 4.6,
+    y: 4.3,
     label: "enter",
     chars: ["\n"],
     role: "enter",

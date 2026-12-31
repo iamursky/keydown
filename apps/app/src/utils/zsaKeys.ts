@@ -200,12 +200,12 @@ const CHARS: Partial<Record<string, string>> = {
 };
 
 const LABELS: Partial<Record<string, string>> = {
-  ENTER: "⏎",
-  ENT: "⏎",
-  BSPC: "⌫",
-  BACKSPACE: "⌫",
-  DELETE: "⌦",
-  DEL: "⌦",
+  ENTER: "enter",
+  ENT: "enter",
+  BSPC: "back",
+  BACKSPACE: "back",
+  DELETE: "del",
+  DEL: "del",
   TAB: "tab",
   ESCAPE: "esc",
   ESC: "esc",
