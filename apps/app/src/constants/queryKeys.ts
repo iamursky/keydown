@@ -10,6 +10,7 @@ export const queryKeys = {
   leaderboard: () => ["leaderboard"] as const,
   leaderboardMe: () => ["leaderboard", "me"] as const,
   session: (sessionId: string) => ["session", sessionId] as const,
+  book: (bookId: string) => ["book", bookId] as const,
   zsaLayout: (geometry: string, layoutId: string, revisionId: string) =>
     ["zsaLayout", geometry, layoutId, revisionId] as const,
   sharedSession: (shortId: string) => ["sharedSession", shortId] as const,

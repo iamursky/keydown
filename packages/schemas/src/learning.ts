@@ -15,8 +15,11 @@ export const KeyboardShapeSchema = z.enum(["standard", "split"]);
 
 export type TKeyboardShape = z.infer<typeof KeyboardShapeSchema>;
 
-/** "words" practices everything, "learn" opens the letters one by one. */
-export const PracticeModeSchema = z.enum(["words", "learn"]);
+/**
+ * "words" practices everything, "learn" opens the letters one by one. The others
+ * have ready texts: books, code and "custom", the text of the user.
+ */
+export const PracticeModeSchema = z.enum(["words", "learn", "books", "code", "custom"]);
 
 export type TPracticeMode = z.infer<typeof PracticeModeSchema>;
 

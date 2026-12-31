@@ -157,6 +157,24 @@ describe("TypingSession", () => {
     ]);
   });
 
+  it("jumps over indents and counts them neither as typing nor as words", () => {
+    const { session, press } = start({ text: "if x:\n    go on" });
+
+    press("if x:a\n");
+    expect(session.getView().marks).toHaveLength(10);
+    expect(session.getView().totalWords).toBe(2);
+    expect(session.getResult().correctKeystrokes).toBe(6);
+
+    session.erase(0);
+    expect(session.getView().marks).toHaveLength(5);
+
+    press("\ngo ");
+    expect(session.getView().totalWords).toBe(3);
+
+    session.eraseWord(0);
+    expect(session.getView().marks).toHaveLength(10);
+  });
+
   it("keeps the first try of every letter", () => {
     const { session, press } = start({ text: "Tee to", stopOnError: true });
 

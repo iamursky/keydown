@@ -1,4 +1,6 @@
 import type {
+  TBookId,
+  TCodeLanguage,
   TErrorMode,
   TKeyboardLayout,
   TKeyboardShape,
@@ -35,3 +37,5 @@ export const DEFAULT_ERROR_MODE: TErrorMode = "continue";
 export const DEFAULT_PRACTICE_MODE: TPracticeMode = "words";
 export const DEFAULT_KEYBOARD_LAYOUT: TKeyboardLayout = "qwerty";
 export const DEFAULT_KEYBOARD_SHAPE: TKeyboardShape = "standard";
+export const DEFAULT_BOOK_ID: TBookId = "alice";
+export const DEFAULT_CODE_LANGUAGE: TCodeLanguage = "typescript";

@@ -6,6 +6,7 @@ import {
   LearningSchema,
   PracticeModeSchema,
 } from "./learning.js";
+import { BookIdSchema, CodeLanguageSchema, ReadingSchema } from "./reading.js";
 
 export const StreakSchema = z.object({
   /** Days in a row up to `lastDate`. Over once a full day is skipped. */
@@ -42,6 +43,9 @@ export const UserProfileSchema = z.object({
   keyboardShape: KeyboardShapeSchema.optional(),
   showKeyboard: z.boolean().optional(),
   learning: LearningSchema.optional(),
+  bookId: BookIdSchema.optional(),
+  reading: ReadingSchema.optional(),
+  codeLanguage: CodeLanguageSchema.optional(),
   /* Off until the user joins: the leaderboard is public. */
   showOnLeaderboard: z.boolean().optional(),
 
@@ -76,6 +80,9 @@ export const UpdateProfileSchema = z
     keyboardShape: KeyboardShapeSchema,
     showKeyboard: z.boolean(),
     learning: LearningSchema,
+    bookId: BookIdSchema,
+    reading: ReadingSchema,
+    codeLanguage: CodeLanguageSchema,
     showOnLeaderboard: z.boolean(),
   })
   .partial();

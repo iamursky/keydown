@@ -1,10 +1,15 @@
 "use client";
 
+import type { TPracticeMode } from "@keydown/schemas";
 import type { FC, ReactNode } from "react";
 
 import { clsx } from "clsx";
+import { CodeLanguageSchema } from "@keydown/schemas";
 
+import { CODE_LANGUAGE_NAMES } from "@/constants/codeSnippets";
 import { SESSION_LENGTHS } from "@/constants/profile";
+import { BookSettings } from "@/containers/BookSettings";
+import { CustomTextSettings } from "@/containers/CustomTextSettings";
 import { KeyboardLayoutSelect } from "@/containers/KeyboardLayoutSelect";
 import { useZsaKeyboard } from "@/contexts/zsaKeyboard";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -13,6 +18,7 @@ import { usePreferences } from "@/hooks/usePreferences";
 export const TrainSettings: FC = () => {
   const { preferences, updatePreferences } = usePreferences();
   const {
+    codeLanguage,
     errorMode,
     keyboardShape,
     practiceMode,
@@ -30,21 +36,39 @@ export const TrainSettings: FC = () => {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
       <div role="group" aria-label="Practice" className="flex items-center">
-        <SettingButton
-          isActive={practiceMode === "words"}
-          title="All letters, with more of your weak spots"
-          onClick={() => updatePreferences({ practiceMode: "words" })}
-        >
-          Words
-        </SettingButton>
-        <SettingButton
-          isActive={practiceMode === "learn"}
-          title="Learn a new keyboard or layout, a few letters at a time"
-          onClick={() => updatePreferences({ practiceMode: "learn", showKeyboard: true })}
-        >
-          Learn
-        </SettingButton>
+        {MODES.map(({ mode, label, title }) => (
+          <SettingButton
+            key={mode}
+            isActive={mode === practiceMode}
+            title={title}
+            onClick={() =>
+              updatePreferences(
+                mode === "learn"
+                  ? { practiceMode: mode, showKeyboard: true }
+                  : { practiceMode: mode },
+              )
+            }
+          >
+            {label}
+          </SettingButton>
+        ))}
       </div>
+
+      {practiceMode === "books" && <BookSettings />}
+      {practiceMode === "custom" && <CustomTextSettings />}
+      {practiceMode === "code" && (
+        <div role="group" aria-label="Language" className="flex items-center">
+          {CodeLanguageSchema.options.map((language) => (
+            <SettingButton
+              key={language}
+              isActive={language === codeLanguage}
+              onClick={() => updatePreferences({ codeLanguage: language })}
+            >
+              {CODE_LANGUAGE_NAMES[language]}
+            </SettingButton>
+          ))}
+        </div>
+      )}
 
       <div role="group" aria-label="Words per session" className="flex items-center">
         {SESSION_LENGTHS.map((length) => (
@@ -59,29 +83,31 @@ export const TrainSettings: FC = () => {
         <span className="text-base-content/50 ml-1 text-xs">words</span>
       </div>
 
-      <div role="group" aria-label="Text" className="flex items-center">
-        <SettingButton
-          isActive={usePunctuation}
-          title="Capital letters, commas, periods and quotes"
-          onClick={() => updatePreferences({ usePunctuation: !usePunctuation })}
-        >
-          Punctuation
-        </SettingButton>
-        <SettingButton
-          isActive={useNumbers}
-          title="Numbers between the words"
-          onClick={() => updatePreferences({ useNumbers: !useNumbers })}
-        >
-          Numbers
-        </SettingButton>
-        <SettingButton
-          isActive={useSymbols}
-          title="Brackets, operators and other symbols from code"
-          onClick={() => updatePreferences({ useSymbols: !useSymbols })}
-        >
-          Symbols
-        </SettingButton>
-      </div>
+      {(practiceMode === "words" || practiceMode === "learn") && (
+        <div role="group" aria-label="Text" className="flex items-center">
+          <SettingButton
+            isActive={usePunctuation}
+            title="Capital letters, commas, periods and quotes"
+            onClick={() => updatePreferences({ usePunctuation: !usePunctuation })}
+          >
+            Punctuation
+          </SettingButton>
+          <SettingButton
+            isActive={useNumbers}
+            title="Numbers between the words"
+            onClick={() => updatePreferences({ useNumbers: !useNumbers })}
+          >
+            Numbers
+          </SettingButton>
+          <SettingButton
+            isActive={useSymbols}
+            title="Brackets, operators and other symbols from code"
+            onClick={() => updatePreferences({ useSymbols: !useSymbols })}
+          >
+            Symbols
+          </SettingButton>
+        </div>
+      )}
 
       <SettingButton
         isActive={stopsOnTypo}
@@ -136,6 +162,24 @@ export const TrainSettings: FC = () => {
     </div>
   );
 };
+
+interface IMode {
+  mode: TPracticeMode;
+  label: string;
+  title: string;
+}
+
+const MODES: IMode[] = [
+  { mode: "words", label: "Words", title: "All letters, with more of your weak spots" },
+  {
+    mode: "learn",
+    label: "Learn",
+    title: "Learn a new keyboard or layout, a few letters at a time",
+  },
+  { mode: "books", label: "Books", title: "Type a classic book, a few sentences a day" },
+  { mode: "code", label: "Code", title: "Real code with line breaks" },
+  { mode: "custom", label: "My text", title: "Practice with any text you paste" },
+];
 
 interface ISettingButtonProps {
   isActive: boolean;

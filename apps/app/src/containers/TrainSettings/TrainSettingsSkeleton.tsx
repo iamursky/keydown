@@ -5,7 +5,7 @@ import { SESSION_LENGTHS } from "@/constants/profile";
 export const TrainSettingsSkeleton: FC = () => (
   <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
     <div className="flex items-center">
-      {["Words", "Learn"].map((label) => (
+      {["Words", "Learn", "Books", "Code", "My text"].map((label) => (
         <button
           key={label}
           disabled

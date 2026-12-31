@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   IconActivity,
+  IconBook,
   IconBraces,
   IconChartBar,
   IconDownload,
@@ -256,6 +257,11 @@ export default function MainLandingPage() {
               icon={<IconBraces size={22} />}
               title="Numbers, punctuation and code symbols"
               desc="Practice the keys that moved to another layer. A symbol you miss comes back more often."
+            />
+            <FeatureCard
+              icon={<IconBook size={22} />}
+              title="Books, code and your own text"
+              desc="Type a classic book and go on from the same place next time. Practice with code in six languages, or paste any text."
             />
             <FeatureCard
               icon={<IconActivity size={22} />}
