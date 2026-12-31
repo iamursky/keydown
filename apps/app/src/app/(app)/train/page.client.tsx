@@ -43,8 +43,17 @@ import {
 import { HotkeysListener } from "./hotkeys";
 
 export const CSRTrainerPage: FC = () => {
-  const { view, live, erase, eraseWord, getResult, reset, saveLearning, typeText } =
-    useTrain();
+  const {
+    view,
+    live,
+    emptyReason,
+    erase,
+    eraseWord,
+    getResult,
+    reset,
+    saveProgress,
+    typeText,
+  } = useTrain();
   const { text, marks, isBlocked, isStarted, totalWords } = view;
 
   const router = useRouter();
@@ -54,6 +63,8 @@ export const CSRTrainerPage: FC = () => {
   const { preferences, updatePreferences } = usePreferences();
   const { highlightErrors, practiceMode, showKeyboard, wordsPerSession } = preferences;
 
+  const longTextLength = showKeyboard ? LONG_TEXT_LENGTH_WITH_KEYBOARD : LONG_TEXT_LENGTH;
+  const hasLines = text.includes("\n");
   const canFinish = totalWords >= wordsPerSession;
 
   const isDesktop = useIsDesktop();
@@ -182,6 +193,7 @@ export const CSRTrainerPage: FC = () => {
 
   //#region Finish session: save + redirect
   const isSavingRef = useRef(false);
+  const isLineEndRef = useRefState(text[marks.length] === "\n");
   const finishStateRef = useRefState({ canFinish, user });
 
   const handleFinishSession = useCallback(async () => {
@@ -210,7 +222,7 @@ export const CSRTrainerPage: FC = () => {
     // session so the redirect target can read it back.
     if (user && !saved) return reset();
 
-    const newLetter = saveLearning();
+    const newLetter = saveProgress();
     if (newLetter) notify({ data: `New letter: ${newLetter.toUpperCase()}` });
 
     router.push(`/train/${sessionData.id}`);
@@ -220,26 +232,34 @@ export const CSRTrainerPage: FC = () => {
     queryClient,
     reset,
     router,
-    saveLearning,
+    saveProgress,
     updateStatsRef,
   ]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || isTextField(e.target)) return;
+
+      /* At the end of a line of code Enter is a character of the text. */
+      if (isLineEndRef.current) {
+        e.preventDefault();
+        if (!e.repeat) typeText("\n");
+        return;
+      }
+
       handleFinishSession();
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [handleFinishSession]);
+  }, [handleFinishSession, isLineEndRef, typeText]);
   //#endregion
 
   return (
     <div
       className="flex h-dvh flex-col p-4 md:p-8"
       onKeyDown={(e) => {
-        if (e.key !== "Tab") return;
+        if (e.key !== "Tab" || isTextField(e.target)) return;
         e.preventDefault();
       }}
     >
@@ -314,13 +334,15 @@ export const CSRTrainerPage: FC = () => {
           <p
             ref={textRef}
             className={clsx(
-              "relative text-center leading-relaxed tracking-wide",
-              text.length >
-                (showKeyboard ? LONG_TEXT_LENGTH_WITH_KEYBOARD : LONG_TEXT_LENGTH)
-                ? "text-base sm:text-lg md:text-2xl"
-                : "text-xl sm:text-2xl md:text-4xl",
+              "relative leading-relaxed",
+              hasLines ? "font-mono whitespace-pre-wrap" : "text-center tracking-wide",
+              getTextSize(hasLines, text.length > longTextLength),
               /* Leaves room for the keyboard under a long text. */
-              { "max-h-[24dvh] overflow-y-auto [scrollbar-width:none]": showKeyboard },
+              {
+                "overflow-y-auto [scrollbar-width:none]": showKeyboard || hasLines,
+                "max-h-[24dvh]": showKeyboard,
+                "max-h-[50dvh]": hasLines && !showKeyboard,
+              },
             )}
             onClick={() =>
               isKeyboardOpen
@@ -330,7 +352,10 @@ export const CSRTrainerPage: FC = () => {
           >
             {splitByWords(text).map(({ start, chars }) => (
               /* A line must not break inside of "->" or "../name". */
-              <span key={start} className={clsx({ "whitespace-nowrap": chars !== " " })}>
+              <span
+                key={start}
+                className={clsx({ "whitespace-nowrap": chars.trim() !== "" })}
+              >
                 {Array.from(chars).map((char, i) => (
                   <TextChar
                     key={i}
@@ -344,6 +369,12 @@ export const CSRTrainerPage: FC = () => {
               </span>
             ))}
           </p>
+
+          {emptyReason && (
+            <p className="text-base-content/50 text-center">
+              {EMPTY_MESSAGES[emptyReason]}
+            </p>
+          )}
 
           <p className="text-base-content/50 h-6 text-sm tabular-nums" aria-hidden="true">
             {live &&
@@ -379,6 +410,14 @@ const TextChar: FC<ITextCharProps> = ({
 }) => {
   const isCurrentSpace = isCurrent && char === " ";
 
+  if (char === "\n") {
+    return (
+      <span data-char className={isCurrent ? "text-primary" : "text-base-content/20"}>
+        {" ↵\n"}
+      </span>
+    );
+  }
+
   return (
     <span
       data-char
@@ -397,6 +436,12 @@ const TextChar: FC<ITextCharProps> = ({
   );
 };
 
+function getTextSize(hasLines: boolean, isLong: boolean): string {
+  if (hasLines) return "text-sm sm:text-base md:text-xl";
+
+  return isLong ? "text-base sm:text-lg md:text-2xl" : "text-xl sm:text-2xl md:text-4xl";
+}
+
 interface ITextPart {
   start: number;
   chars: string;
@@ -404,11 +449,17 @@ interface ITextPart {
 
 /** Splits the text into words and the spaces between them. */
 function splitByWords(text: string): ITextPart[] {
-  return Array.from(text.matchAll(/ |[^ ]+/g), (match) => ({
+  return Array.from(text.matchAll(/\s|\S+/g), (match) => ({
     start: match.index,
     chars: match[0],
   }));
 }
+
+const EMPTY_MESSAGES = {
+  loading: "Opening the book...",
+  error: "Couldn't open the book. Check the connection and reload the page.",
+  noCustomText: "Add a text above to practice with it.",
+};
 
 /* A longer text needs a smaller font to fit on the screen. */
 const LONG_TEXT_LENGTH = 350;

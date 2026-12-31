@@ -1,10 +1,13 @@
 import type { TUpdateProfile } from "@/types/profile";
 import type {
+  TBookId,
+  TCodeLanguage,
   TErrorMode,
   TKeyboardLayout,
   TKeyboardShape,
   TLearning,
   TPracticeMode,
+  TReading,
 } from "@keydown/schemas";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
@@ -13,6 +16,8 @@ import { useUserProfile } from "@/api/getUserProfile";
 import { useUpdateProfile } from "@/api/updateProfile";
 import {
   DEFAULT_ACCURACY_GOAL,
+  DEFAULT_BOOK_ID,
+  DEFAULT_CODE_LANGUAGE,
   DEFAULT_ERROR_MODE,
   DEFAULT_HIGHLIGHT_ERRORS,
   DEFAULT_KEYBOARD_LAYOUT,
@@ -45,6 +50,9 @@ interface IPreferences {
   keyboardShape: TKeyboardShape;
   showKeyboard: boolean;
   learning: TLearning;
+  bookId: TBookId;
+  reading: TReading;
+  codeLanguage: TCodeLanguage;
 }
 
 interface IUsePreferences {
@@ -82,6 +90,9 @@ export function usePreferences(): IUsePreferences {
       keyboardShape: saved?.keyboardShape ?? DEFAULT_KEYBOARD_SHAPE,
       showKeyboard: saved?.showKeyboard ?? false,
       learning: saved?.learning ?? NO_PROGRESS,
+      bookId: saved?.bookId ?? DEFAULT_BOOK_ID,
+      reading: saved?.reading ?? NOT_READING,
+      codeLanguage: saved?.codeLanguage ?? DEFAULT_CODE_LANGUAGE,
     };
   }, [user, userProfile.data, guestSnapshot]);
 
@@ -98,3 +109,4 @@ export function usePreferences(): IUsePreferences {
 
 /* One object for everyone, so that effects don't see a change on every render. */
 const NO_PROGRESS: TLearning = {};
+const NOT_READING: TReading = {};

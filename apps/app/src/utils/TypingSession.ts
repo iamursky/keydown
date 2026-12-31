@@ -5,8 +5,11 @@ import { getWpm } from "@keydown/schemas";
 import { TRAIN_MAX_PAUSE_MS, TRAIN_NGRAM_MAX } from "@/constants/train";
 import { getSessionWeakNgrams, getSlowNgrams } from "@/utils/weakNgrams";
 
-/** How a typed character ended up: right, wrong, or wrong first and then corrected. */
-export type TCharMark = "correct" | "error" | "fixed";
+/**
+ * How a typed character ended up: right, wrong, or wrong first and then corrected.
+ * An indent is skipped: the cursor jumps over it, as in a code editor.
+ */
+export type TCharMark = "correct" | "error" | "fixed" | "skipped";
 
 export interface INgramStats {
   errors: number;
@@ -120,9 +123,9 @@ export class TypingSession {
 
     this.advanceClock(now);
 
-    /* A letter instead of a space changes nothing: after a skipped letter the
-     * space brings the user back in step with the text. */
-    if (expected === " " && char !== " ") return;
+    /* A letter instead of a space or Enter changes nothing: after a skipped
+     * letter they bring the user back in step with the text. */
+    if (isSpace(expected) && char !== expected) return;
 
     this.totalKeystrokes += 1;
 
@@ -140,6 +143,7 @@ export class TypingSession {
 
     this.advanceClock(now);
     this.isBlocked = false;
+    while (this.marks.at(-1) === "skipped") this.marks.pop();
     this.marks.pop();
     this.resetLetters();
   }
@@ -149,7 +153,7 @@ export class TypingSession {
     if (this.marks.length === 0) return;
 
     const wordEnd = this.text.slice(0, this.marks.length).trimEnd().length;
-    const wordStart = this.text.lastIndexOf(" ", wordEnd - 1) + 1;
+    const wordStart = this.getWordStart(wordEnd);
 
     while (this.marks.length > wordStart) this.erase(now);
   }
@@ -207,6 +211,12 @@ export class TypingSession {
     this.isBlocked = false;
     this.marks.push(this.mistypedIndices.has(index) ? "fixed" : "correct");
     this.recordLetter(char, now);
+
+    if (char === "\n") this.skipIndent();
+  }
+
+  private skipIndent(): void {
+    while (this.text[this.marks.length] === " ") this.marks.push("skipped");
   }
 
   private typeError(expected: string, index: number): void {
@@ -225,7 +235,7 @@ export class TypingSession {
     this.finishedWords = this.countWords();
     this.finishedChars = this.countCorrectChars();
 
-    for (const word of this.text.split(" ")) this.typedWords.add(word);
+    for (const word of this.text.split(/\s+/)) this.typedWords.add(word);
 
     this.marks = [];
     this.mistypedIndices = new Set();
@@ -248,22 +258,27 @@ export class TypingSession {
 
   //#region Counters
   private countCorrectChars(): number {
-    return this.finishedChars + this.marks.filter((mark) => mark !== "error").length;
+    return (
+      this.finishedChars +
+      this.marks.filter((mark) => mark === "correct" || mark === "fixed").length
+    );
   }
 
   private countWords(): number {
     const typed = this.text.slice(0, this.marks.length);
-    const spaces = typed.split(" ").length - 1;
+    const wordsWithSpace = typed.match(/\S+(?=\s)/g)?.length ?? 0;
     const isLastWordTyped = typed.length > 0 && typed.length === this.text.length;
 
-    return this.finishedWords + spaces + (isLastWordTyped ? 1 : 0);
+    return this.finishedWords + wordsWithSpace + (isLastWordTyped ? 1 : 0);
   }
 
   private getWordAt(index: number): string {
-    const start = this.text.lastIndexOf(" ", index - 1) + 1;
-    const end = this.text.indexOf(" ", index);
+    return this.text.slice(this.getWordStart(index)).split(/\s/, 1)[0];
+  }
 
-    return this.text.slice(start, end === -1 ? undefined : end);
+  /** Returns where the word starts that has a character before the index. */
+  private getWordStart(index: number): number {
+    return this.text.slice(0, index).search(/\S*$/);
   }
   //#endregion
 
@@ -343,6 +358,10 @@ export class TypingSession {
     this.lastLetterTime = null;
   }
   //#endregion
+}
+
+function isSpace(char: string): boolean {
+  return char === " " || char === "\n";
 }
 
 function isLetter(char: string): boolean {
