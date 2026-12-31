@@ -3,7 +3,7 @@
 import type { ITab } from "@/components/Tabs";
 import type { FC } from "react";
 
-import { useSelectedLayoutSegment } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   IconLogout,
   IconSettingsFilled,
@@ -14,8 +14,8 @@ import {
 import { Tabs } from "@/components/Tabs";
 
 export const ProfileTabs: FC = () => {
-  const selectedLayoutSegment = useSelectedLayoutSegment();
-  const selectedTabId = selectedLayoutSegment || "statistics";
+  const pathname = usePathname();
+  const selectedTabId = LEFT_TABS.find(({ href }) => href === pathname)?.id ?? "";
 
   return (
     <div className="flex items-center justify-between gap-2">

@@ -5,8 +5,8 @@ import { IconKeyboard } from "@tabler/icons-react";
 
 import { LegalFooter } from "@/components/LegalFooter";
 import { AppHeader } from "@/containers/AppHeader";
+import { ProfileTabs } from "@/containers/ProfileTabs";
 
-import { ProfileTabs } from "./ProfileTabs";
 import { KeyboardShortcuts } from "./shortcuts";
 
 const TabsLayout: FC<PropsWithChildren> = ({ children }) => (

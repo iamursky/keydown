@@ -5,8 +5,8 @@ import { LeaderboardJoinCardSkeleton } from "@/containers/LeaderboardJoinCard";
 
 const LeaderboardLoading: FC = () => (
   <>
-    <LeaderboardCardSkeleton />
     <LeaderboardJoinCardSkeleton />
+    <LeaderboardCardSkeleton />
   </>
 );
 

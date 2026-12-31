@@ -60,8 +60,8 @@ const LeaderboardPage: NextPage = async () => {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <LeaderboardCard />
       <LeaderboardJoinCard />
+      <LeaderboardCard />
     </HydrationBoundary>
   );
 };
