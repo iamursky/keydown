@@ -107,7 +107,7 @@ export const LoginForm: FC = () => {
 
       notify({
         type: "error",
-        data: "An error occurred during login. We are already working on it. Please try again later.",
+        data: "KeyDown couldn't log you in because of a server problem. Try again in a few minutes.",
       });
     }
   };

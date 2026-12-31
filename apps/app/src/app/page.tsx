@@ -21,7 +21,9 @@ export const metadata: Metadata = {
 const MainLandingPage: FC = () => (
   <div className="min-h-screen">
     <nav className="bg-base-200 border-base-content/10 sticky top-0 z-30 border-b">
-      <div className={`${WIDTH} flex h-16 items-center justify-between gap-4`}>
+      <div
+        className={`${WIDTH} flex min-h-16 flex-wrap items-center justify-between gap-x-4`}
+      >
         <Logo />
         <div className="flex items-center gap-1 text-sm">
           <Link href="#how" className={`${NAV_LINK} hidden md:block`}>
@@ -167,7 +169,7 @@ const MainLandingPage: FC = () => (
         className={`${WIDTH} text-base-content/65 flex flex-col justify-between gap-4 text-sm md:flex-row`}
       >
         <span>© {CURRENT_YEAR} Eternity Cat, LLC</span>
-        <div className="flex gap-5">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/privacy" className="hover:text-base-content">
             Privacy
           </Link>
@@ -301,17 +303,17 @@ interface IKeysProps {
 }
 
 const Keys: FC<IKeysProps> = ({ letters, locked = "" }) => (
-  <div className="flex gap-1 text-sm" aria-hidden="true">
+  <div className="flex flex-wrap gap-1 text-sm" aria-hidden="true">
     {Array.from(letters, (letter, i) => (
       <span
         key={letter}
-        className={`keycap h-8 w-7 ${locked && i === letters.length - 1 ? "keycap-primary" : ""}`}
+        className={`keycap h-8 w-6 sm:w-7 ${locked && i === letters.length - 1 ? "keycap-primary" : ""}`}
       >
         {letter}
       </span>
     ))}
     {Array.from(locked, (letter) => (
-      <span key={letter} className="keycap keycap-locked h-8 w-7">
+      <span key={letter} className="keycap keycap-locked h-8 w-6 sm:w-7">
         {letter}
       </span>
     ))}

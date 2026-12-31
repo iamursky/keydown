@@ -90,7 +90,7 @@ export const RegisterForm: FC = () => {
 
       notify({
         type: "error",
-        data: "An error occurred during registration. We are already working on it. Please try again later.",
+        data: "KeyDown couldn't create your account because of a server problem. Try again in a few minutes.",
       });
     }
   };

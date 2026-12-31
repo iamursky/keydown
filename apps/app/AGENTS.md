@@ -54,7 +54,7 @@ Components and utilities are contained under `src/`, for example:
 - Never use hardcoded color values (e.g. `oklch(20% 0 0)`) in inline styles or arbitrary Tailwind classes — always use DaisyUI semantic Tailwind classes (e.g. `bg-base-300`, `border-base-content/30`, `text-base-content/65`). This applies to arbitrary shadow values too — use `color-mix(in_oklab,var(--color-primary)_7%,transparent)` instead of hardcoded `oklch(...)` inside `shadow-[...]`
 - Visual style: strict and flat. Graphite surfaces, one accent, no gradients, glows, shadows, 3D or decorative motion. Keys are drawn with the `keycap` classes from `globals.css`. What changes on every key press is never animated
 - Color conventions: `bg-base-200` for the page, `bg-base-100` for panels (no border around them), `bg-base-300` for recessed areas, `text-base-content/65` for secondary text, `text-base-content` for primary text, `xxx-primary` for the accent, only on the main action, the active choice and the key to press
-- Fonts: Geist for the interface, Geist Mono for the text to type
+- Fonts: IBM Plex Sans for the interface, IBM Plex Mono for the text to type
 - Never destructure react-query hooks at the call site — always assign the full result to a variable and access `.data` from it (e.g. `const goals = useGoals();` then `goals.data?.wpmGoal`, not `const { data: goals } = useGoals()`)
 - File-level constants, helper functions, and sub-components must be declared **after** the exported component — never before it
 

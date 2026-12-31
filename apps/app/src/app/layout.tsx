@@ -3,21 +3,23 @@ import "./globals.css";
 import type { Metadata } from "next";
 import type { FC, PropsWithChildren } from "react";
 
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 import { SITE_URL } from "@/constants/links";
 
 import { Providers } from "./Providers";
 
-const geist = Geist({
+const plexSans = IBM_Plex_Sans({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-plex-sans",
 });
 
-const geistMono = Geist_Mono({
+const plexMono = IBM_Plex_Mono({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 const RootLayout: FC<PropsWithChildren> = ({ children }) => (
-  <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+  <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
     <body className="bg-base-200 text-base-content antialiased">
       <Providers>{children}</Providers>
       <GoogleAnalytics gaId="G-WB0GZR2Y6B" />
