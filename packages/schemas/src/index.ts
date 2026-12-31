@@ -6,3 +6,4 @@ export * from "./profile.js";
 export * from "./sharedSession.js";
 export * from "./stats.js";
 export * from "./wpm.js";
+export * from "./zsa.js";

@@ -16,6 +16,7 @@ import { SharedSessionsModule } from "./shared-sessions/shared-sessions.module.j
 import { StatsModule } from "./stats/stats.module.js";
 import { SupportModule } from "./support/support.module.js";
 import { UsersModule } from "./users/users.module.js";
+import { ZsaModule } from "./zsa/zsa.module.js";
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { UsersModule } from "./users/users.module.js";
     DataModule,
     AvatarModule,
     FeedbackModule,
+    ZsaModule,
   ],
   controllers: [HealthController],
   providers: [

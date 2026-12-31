@@ -4,25 +4,27 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   IconActivity,
-  IconArrowDown,
+  IconBraces,
   IconChartBar,
   IconDownload,
   IconFlame,
+  IconKeyboard,
   IconLayoutGrid,
+  IconPlugConnected,
   IconShare,
-  IconTrendingUp,
   IconTrophy,
 } from "@tabler/icons-react";
 
+import { LEARN_PARAM } from "@/constants/learning";
 import { SOURCE_CODE_URL } from "@/constants/links";
 
 import { Reveal } from "./Reveal";
 import { TypingDemo } from "./TypingDemo";
 
 export const metadata: Metadata = {
-  title: "KeyDown — Adaptive Typing Trainer",
+  title: "KeyDown: Learn a New Keyboard or Layout",
   description:
-    "Free adaptive typing trainer that analyzes your mistakes and generates text targeting your weak spots. Built on real English word frequency data.",
+    "Free typing trainer for a new keyboard or layout: Moonlander, Voyager and other split keyboards, Colemak, Dvorak and more. Letters open one by one, and the text adapts to your mistakes.",
   alternates: {
     canonical: "https://keydown.io",
   },
@@ -66,30 +68,29 @@ export default function MainLandingPage() {
           {/* badge */}
           <div className="badge badge-lg badge-outline border-primary/50 bg-primary/6 text-primary animate-fade-down mb-8 inline-flex items-center gap-2">
             <span className="bg-primary h-1.5 w-1.5 animate-pulse rounded-full" />
-            Adaptive typing trainer
+            For split keyboards and new layouts{" "}
           </div>
 
           <h1 className="text-base-content animate-fade-down animation-delay-100 mb-6 text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl md:text-7xl">
-            Practice the keys
-            <br />
-            you <span className="text-primary">actually miss</span>
+            Learn your new <br /> <span className="text-primary">keyboard or layout</span>
           </h1>
 
           <p className="text-base-content/50 animate-fade-down animation-delay-200 mx-auto mb-10 max-w-xl text-base leading-relaxed md:text-xl">
-            KeyDown analyzes your mistakes in real time and generates text weighted toward
-            your weak n-grams. Not random words — targeted practice.
+            Start with six letters and real words. New letters open when you are ready,
+            and the text always has more of what you miss.
           </p>
 
           <div className="animate-fade-down animation-delay-300 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              href="/train"
+              href={LEARN_URL}
               className="btn btn-primary btn-lg shadow-primary/15 font-semibold shadow-lg"
             >
-              Start typing — it&apos;s free
+              {" "}
+              Start with six letters{" "}
             </Link>
-            <Link href="#how" className="btn btn-outline btn-lg font-medium">
-              See how it works
-              <IconArrowDown size={18} className="ml-1" />
+            <Link href="/train" className="btn btn-outline btn-lg font-medium">
+              {" "}
+              I know all the keys{" "}
             </Link>
           </div>
 
@@ -105,46 +106,33 @@ export default function MainLandingPage() {
         <div className={w}>
           <SectionHeader
             label="How it works"
-            title="Three steps to faster fingers"
-            desc="No lessons. No drills. Just type natural English — KeyDown handles the rest."
+            title="From six letters to full speed"
+            desc="You type real English words from the first minute. No account needed."
           />
           <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
             <StepCard
               num="1"
-              title="Type naturally"
-              desc="Practice with the most common words in modern books — the same language you read, write, and speak every day."
+              title="Start with six letters"
+              desc="The first texts use only E, T, A, O, I and N. The keyboard on the screen shows the next key and the finger for it."
             >
-              the system will provide
-              <br />
-              additional words for each
-              <br />
-              particular combination…
+              note into one tea neat <br /> nation tone attain not <br /> ten oat intent
+              onion
             </StepCard>
 
             <StepCard
               num="2"
-              title="We find your weak spots"
-              desc={
-                <>
-                  Every keystroke is analyzed. KeyDown tracks which n-grams — letter
-                  combos like <Keycap>th</Keycap> <Keycap>ght</Keycap>{" "}
-                  <Keycap>tion</Keycap> — cause errors.
-                </>
-              }
+              title="Open new letters"
+              desc="The next letter opens when you type all the open ones fast and with few mistakes. About half of the words have the letter you need most."
             >
-              <span className="text-error bg-error/10 rounded-sm px-1">th</span> → 82%
-              accuracy
-              <br />
-              <span className="text-error bg-error/10 rounded-sm px-1">ght</span> → 76%
-              accuracy
-              <br />
-              <span className="text-primary font-semibold">ing</span> → 98% accuracy
+              <Keycap>E</Keycap> <Keycap>T</Keycap> <Keycap>A</Keycap> <Keycap>O</Keycap>{" "}
+              <Keycap>I</Keycap> <Keycap>N</Keycap> <br /> next:{" "}
+              <span className="text-primary font-semibold">S</span>
             </StepCard>
 
             <StepCard
               num="3"
-              title="Text adapts to you"
-              desc="The next sentence is weighted toward words containing your weakest n-grams. You practice what you need, not what you already know."
+              title="Get faster"
+              desc="When you know all the letters, KeyDown finds the letter combinations you miss or type slowly, and gives you more words with them."
             >
               <span className="text-primary font-semibold">th</span>ough
               <span className="text-primary font-semibold">t</span> ·{" "}
@@ -169,21 +157,20 @@ export default function MainLandingPage() {
           <SectionHeader
             label="The difference"
             title="Random practice vs. targeted practice"
-            desc="Most typing trainers give you random words. You spend 80% of your time on keys you already know."
+            desc="With random words you spend most of the time on keys you already know."
           />
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* other trainers */}
             <div className="card bg-base-200 border-base-content/30 border">
               <div className="card-body p-8">
                 <p className="text-base-content/50 mb-3 text-xs font-semibold tracking-widest uppercase">
-                  Other trainers
+                  Random practice{" "}
                 </p>
                 <h3 className="text-base-content/50 mb-3 text-xl font-semibold">
                   Random words, random order
                 </h3>
                 <p className="text-base-content/50 mb-6 text-sm leading-relaxed">
-                  Every session is the same difficulty. No memory of your mistakes. No
-                  adaptation.
+                  Every session is the same. Your mistakes change nothing.
                 </p>
                 <div className="bg-base-300 text-base-content/30 rounded-lg p-5 text-sm leading-[1.9]">
                   apple orange banana table
@@ -251,19 +238,34 @@ export default function MainLandingPage() {
         <div className={w}>
           <SectionHeader
             label="Features"
-            title="Built for people who care about typing"
-            desc="Whether you're learning a new layout or sharpening your daily speed."
+            title="Made for the keyboard you just got"
+            desc="And for the months after, when you want your old speed back."
           />
           <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
             <FeatureCard
+              icon={<IconKeyboard size={22} />}
+              title="Split keyboard on the screen"
+              desc="Standard or split shape, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress."
+            />
+            <FeatureCard
+              icon={<IconPlugConnected size={22} />}
+              title="Connect your Moonlander or Voyager (beta)"
+              desc="See your own Oryx layout with all its layers, live. Works in Chrome and other browsers with WebHID."
+            />
+            <FeatureCard
+              icon={<IconBraces size={22} />}
+              title="Numbers, punctuation and code symbols"
+              desc="Practice the keys that moved to another layer. A symbol you miss comes back more often."
+            />
+            <FeatureCard
               icon={<IconActivity size={22} />}
-              title="Adaptive engine"
-              desc="Real-time n-gram analysis adjusts text generation on the fly. Your practice evolves as your skills do."
+              title="Text that adapts"
+              desc="KeyDown remembers the combinations you miss and the ones you type slowly, and uses them in the next text."
             />
             <FeatureCard
               icon={<IconChartBar size={22} />}
-              title="Session & weekly stats"
-              desc="WPM, accuracy, error distribution — per session and across your week. See progress at a glance."
+              title="Statistics"
+              desc="Speed, accuracy and errors for each session, week, month and year."
             />
             <FeatureCard
               icon={<IconFlame size={22} />}
@@ -283,17 +285,12 @@ export default function MainLandingPage() {
             <FeatureCard
               icon={<IconLayoutGrid size={22} />}
               title="Per-key heatmaps"
-              desc="Visualize exactly which keys trip you up most. See error density across your entire keyboard."
-            />
-            <FeatureCard
-              icon={<IconTrendingUp size={22} />}
-              title="Long-term trends"
-              desc="Monthly and yearly progress charts. N-gram error trends over time. Speed-vs-accuracy scatter plots."
+              desc="See on the keyboard which keys you miss most often."
             />
             <FeatureCard
               icon={<IconDownload size={22} />}
-              title="Export & reports"
-              desc="Download your progress as CSV or JSON. Perfect for tracking team performance or personal milestones."
+              title="Export"
+              desc="Download your progress as CSV or JSON. Your data is yours."
             />
           </div>
         </div>
@@ -307,8 +304,7 @@ export default function MainLandingPage() {
             <span className="text-base-content font-semibold">Google Books</span> since
             2000 — more than{" "}
             <span className="text-primary font-semibold">200 billion words</span> of
-            fiction and non-fiction. Not random letter soup. Real language,
-            frequency-ranked.
+            fiction and non-fiction.
           </p>
         </div>
       </Reveal>
@@ -318,15 +314,13 @@ export default function MainLandingPage() {
         <div className="bg-primary/6 pointer-events-none absolute bottom-0 left-1/2 h-100 w-150 -translate-x-1/2 rounded-full blur-3xl" />
         <div className={`${w} relative`}>
           <h2 className="text-base-content mb-4 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-            Stop practicing what you
-            <br />
-            already know
+            Your new keyboard <br /> is waiting
           </h2>
           <p className="text-base-content/50 mb-8 text-lg">
-            Join KeyDown and start improving where it matters.
+            The first session takes about a minute.
           </p>
           <Link
-            href="/train"
+            href={LEARN_URL}
             className="btn btn-primary btn-lg shadow-primary/15 px-10 text-lg font-semibold shadow-lg"
           >
             Start typing — it&apos;s free
@@ -387,6 +381,9 @@ export default function MainLandingPage() {
     </div>
   );
 }
+
+/* Opens the trainer in the mode that this page is about. */
+const LEARN_URL = `/train?${LEARN_PARAM}`;
 
 const CURRENT_YEAR = new Date().getFullYear();
 

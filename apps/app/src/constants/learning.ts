@@ -17,3 +17,6 @@ export const LEARN_MIN_ATTEMPTS = 10;
 /* How much of the text is about the letter in focus and the weak n-grams. */
 export const LEARN_FOCUS_SHARE = 0.5;
 export const LEARN_NGRAM_SHARE = 0.2;
+
+/** In the address of the trainer: turns on Learn. */
+export const LEARN_PARAM = "learn";
