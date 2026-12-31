@@ -5,18 +5,44 @@ import type { FC, ReactNode } from "react";
 import { clsx } from "clsx";
 
 import { SESSION_LENGTHS } from "@/constants/profile";
+import { KeyboardLayoutSelect } from "@/containers/KeyboardLayoutSelect";
 import { usePreferences } from "@/hooks/usePreferences";
 
 /** The settings people change between sessions, right above the text. */
 export const TrainSettings: FC = () => {
   const { preferences, updatePreferences } = usePreferences();
-  const { errorMode, useNumbers, usePunctuation, useSymbols, wordsPerSession } =
-    preferences;
+  const {
+    errorMode,
+    keyboardShape,
+    practiceMode,
+    showKeyboard,
+    useNumbers,
+    usePunctuation,
+    useSymbols,
+    wordsPerSession,
+  } = preferences;
 
   const stopsOnTypo = errorMode === "stop";
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      <div role="group" aria-label="Practice" className="flex items-center">
+        <SettingButton
+          isActive={practiceMode === "words"}
+          title="All letters, with more of your weak spots"
+          onClick={() => updatePreferences({ practiceMode: "words" })}
+        >
+          Words
+        </SettingButton>
+        <SettingButton
+          isActive={practiceMode === "learn"}
+          title="Learn a new keyboard or layout, a few letters at a time"
+          onClick={() => updatePreferences({ practiceMode: "learn", showKeyboard: true })}
+        >
+          Learn
+        </SettingButton>
+      </div>
+
       <div role="group" aria-label="Words per session" className="flex items-center">
         {SESSION_LENGTHS.map((length) => (
           <SettingButton
@@ -63,6 +89,30 @@ export const TrainSettings: FC = () => {
       >
         Stop on typo
       </SettingButton>
+
+      <div role="group" aria-label="Keyboard" className="flex items-center">
+        <SettingButton
+          isActive={showKeyboard}
+          title="Show which key to press"
+          onClick={() => updatePreferences({ showKeyboard: !showKeyboard })}
+        >
+          Keyboard
+        </SettingButton>
+        {showKeyboard && (
+          <SettingButton
+            isActive={keyboardShape === "split"}
+            title="Two halves with straight columns, like Moonlander or Ergodox"
+            onClick={() =>
+              updatePreferences({
+                keyboardShape: keyboardShape === "split" ? "standard" : "split",
+              })
+            }
+          >
+            Split
+          </SettingButton>
+        )}
+        {(showKeyboard || practiceMode === "learn") && <KeyboardLayoutSelect />}
+      </div>
     </div>
   );
 };

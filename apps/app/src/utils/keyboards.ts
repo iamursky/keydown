@@ -1,0 +1,216 @@
+import type { TKeyboardLayout, TKeyboardShape } from "@keydown/schemas";
+
+export interface IKeyboardKey {
+  id: string;
+  /** In key widths, from the top left corner. */
+  x: number;
+  y: number;
+  width?: number;
+  label: string;
+  /** What the key types without and with Shift. */
+  chars: string[];
+  role?: "shift" | "space";
+  /** The finger rests on this key. */
+  isHome?: boolean;
+  finger?: TFinger;
+}
+
+export type TFinger =
+  | "left little"
+  | "left ring"
+  | "left middle"
+  | "left index"
+  | "thumb"
+  | "right index"
+  | "right middle"
+  | "right ring"
+  | "right little";
+
+/** The rows of an ANSI keyboard, top to bottom, as each layout fills them. */
+export const LAYOUT_ROWS: Record<TKeyboardLayout, string[]> = {
+  qwerty: ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
+  colemak: ["`1234567890-=", "qwfpgjluy;[]\\", "arstdhneio'", "zxcvbkm,./"],
+  "colemak-dh": ["`1234567890-=", "qwfpbjluy;[]\\", "arstgmneio'", "zxcdvkh,./"],
+  dvorak: ["`1234567890[]", "',.pyfgcrl/=\\", "aoeuidhtns-", ";qjkxbmwvz"],
+  workman: ["`1234567890-=", "qdrwbjfup;[]\\", "ashtgyneoi'", "zxmcvkl,./"],
+};
+
+export const LAYOUT_NAMES: Record<TKeyboardLayout, string> = {
+  qwerty: "QWERTY",
+  colemak: "Colemak",
+  "colemak-dh": "Colemak-DH",
+  dvorak: "Dvorak",
+  workman: "Workman",
+};
+
+export function getKeyboardKeys(
+  layout: TKeyboardLayout,
+  shape: TKeyboardShape,
+): IKeyboardKey[] {
+  const place = shape === "split" ? placeSplit : placeStandard;
+
+  const keys = LAYOUT_ROWS[layout].flatMap((rowChars, row) =>
+    Array.from(rowChars, (char, column) => ({
+      id: `${row}-${column}`,
+      ...place(row, column),
+      label: char,
+      chars: [char, toShifted(char)],
+      isHome: row === 2 && (column === 3 || column === 6),
+      finger: getFinger(row, column),
+    })),
+  );
+
+  return [...keys, ...(shape === "split" ? SPLIT_EXTRA_KEYS : STANDARD_EXTRA_KEYS)];
+}
+
+/** Returns the keys to press for the character: with Shift, the opposite one. */
+export function getKeysForChar(keys: IKeyboardKey[], char: string): IKeyboardKey[] {
+  const key = keys.find(({ chars }) => chars.includes(char));
+
+  if (!key) return [];
+  if (key.chars[0] === char) return [key];
+
+  const shiftSide = key.finger?.startsWith("left") ? "right little" : "left little";
+  const shift = keys.find(({ role, finger }) => role === "shift" && finger === shiftSide);
+
+  return shift ? [key, shift] : [key];
+}
+
+const SHIFTED = new Map(
+  Array.from("`1234567890-=[]\\;',./", (char, i) => [char, '~!@#$%^&*()_+{}|:"<>?'[i]]),
+);
+
+function toShifted(char: string): string {
+  return SHIFTED.get(char) ?? char.toUpperCase();
+}
+
+//#region Fingers
+const FINGERS: TFinger[] = [
+  "left little",
+  "left ring",
+  "left middle",
+  "left index",
+  "left index",
+  "right index",
+  "right index",
+  "right middle",
+  "right ring",
+  "right little",
+];
+
+function getFinger(row: number, column: number): TFinger {
+  /* The number row has one more key on the left, the backquote. */
+  const index = row === 0 ? column - 1 : column;
+
+  return FINGERS[Math.min(Math.max(index, 0), FINGERS.length - 1)];
+}
+//#endregion
+
+//#region Standard shape
+interface IPosition {
+  x: number;
+  y: number;
+}
+
+const ROW_OFFSETS = [0, 1.5, 1.75, 2.25];
+
+function placeStandard(row: number, column: number): IPosition {
+  return { x: ROW_OFFSETS[row] + column, y: row };
+}
+
+const STANDARD_EXTRA_KEYS: IKeyboardKey[] = [
+  {
+    id: "shift-left",
+    x: 0,
+    y: 3,
+    width: 2.25,
+    label: "shift",
+    chars: [],
+    role: "shift",
+    finger: "left little",
+  },
+  {
+    id: "shift-right",
+    x: 12.25,
+    y: 3,
+    width: 2.25,
+    label: "shift",
+    chars: [],
+    role: "shift",
+    finger: "right little",
+  },
+  {
+    id: "space",
+    x: 3.75,
+    y: 4,
+    width: 6.25,
+    label: "",
+    chars: [" "],
+    role: "space",
+    finger: "thumb",
+  },
+];
+//#endregion
+
+//#region Split shape
+/* The columns follow the length of the fingers. The left half goes from the
+ * little finger to the index one, the right half mirrors it. */
+const COLUMN_OFFSETS = [0.4, 0.4, 0.15, 0, 0.15, 0.3];
+const RIGHT_HALF_X = 8;
+
+/* Keys that have no place in the 5 main columns of a half. */
+const SPLIT_EDGE_KEYS: Record<string, IPosition> = {
+  "0-0": { x: 1, y: 4 },
+  "0-11": { x: 13, y: 0 },
+  "0-12": { x: 0, y: 0 },
+  "1-10": { x: 11, y: 4 },
+  "1-11": { x: 12, y: 4 },
+  "1-12": { x: 13, y: 1 },
+  "2-10": { x: 13, y: 2 },
+};
+
+function placeSplit(row: number, column: number): IPosition {
+  const edge = SPLIT_EDGE_KEYS[`${row}-${column}`];
+
+  if (edge) return { x: edge.x, y: edge.y + getColumnOffset(edge.x) };
+
+  const index = row === 0 ? column - 1 : column;
+  const x = index < 5 ? index + 1 : RIGHT_HALF_X + index - 5;
+
+  return { x, y: row + getColumnOffset(x) };
+}
+
+function getColumnOffset(x: number): number {
+  return COLUMN_OFFSETS[x < RIGHT_HALF_X ? x : RIGHT_HALF_X + 5 - x];
+}
+
+const SPLIT_EXTRA_KEYS: IKeyboardKey[] = [
+  {
+    id: "shift-left",
+    x: 0,
+    y: 3.4,
+    label: "shift",
+    chars: [],
+    role: "shift",
+    finger: "left little",
+  },
+  {
+    id: "shift-right",
+    x: 13,
+    y: 3.4,
+    label: "shift",
+    chars: [],
+    role: "shift",
+    finger: "right little",
+  },
+  {
+    id: "space",
+    x: 5,
+    y: 4.6,
+    label: "",
+    chars: [" "],
+    role: "space",
+    finger: "thumb",
+  },
+];
+//#endregion

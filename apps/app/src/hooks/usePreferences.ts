@@ -1,5 +1,11 @@
 import type { TUpdateProfile } from "@/types/profile";
-import type { TErrorMode } from "@keydown/schemas";
+import type {
+  TErrorMode,
+  TKeyboardLayout,
+  TKeyboardShape,
+  TLearning,
+  TPracticeMode,
+} from "@keydown/schemas";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
@@ -9,6 +15,9 @@ import {
   DEFAULT_ACCURACY_GOAL,
   DEFAULT_ERROR_MODE,
   DEFAULT_HIGHLIGHT_ERRORS,
+  DEFAULT_KEYBOARD_LAYOUT,
+  DEFAULT_KEYBOARD_SHAPE,
+  DEFAULT_PRACTICE_MODE,
   DEFAULT_WORD_FREQUENCY,
   DEFAULT_WORDS_PER_SESSION,
   DEFAULT_WPM_GOAL,
@@ -31,6 +40,11 @@ interface IPreferences {
   usePunctuation: boolean;
   useNumbers: boolean;
   useSymbols: boolean;
+  practiceMode: TPracticeMode;
+  keyboardLayout: TKeyboardLayout;
+  keyboardShape: TKeyboardShape;
+  showKeyboard: boolean;
+  learning: TLearning;
 }
 
 interface IUsePreferences {
@@ -63,6 +77,11 @@ export function usePreferences(): IUsePreferences {
       usePunctuation: saved?.usePunctuation ?? false,
       useNumbers: saved?.useNumbers ?? false,
       useSymbols: saved?.useSymbols ?? false,
+      practiceMode: saved?.practiceMode ?? DEFAULT_PRACTICE_MODE,
+      keyboardLayout: saved?.keyboardLayout ?? DEFAULT_KEYBOARD_LAYOUT,
+      keyboardShape: saved?.keyboardShape ?? DEFAULT_KEYBOARD_SHAPE,
+      showKeyboard: saved?.showKeyboard ?? false,
+      learning: saved?.learning ?? NO_PROGRESS,
     };
   }, [user, userProfile.data, guestSnapshot]);
 
@@ -76,3 +95,6 @@ export function usePreferences(): IUsePreferences {
 
   return { preferences, updatePreferences };
 }
+
+/* One object for everyone, so that effects don't see a change on every render. */
+const NO_PROGRESS: TLearning = {};

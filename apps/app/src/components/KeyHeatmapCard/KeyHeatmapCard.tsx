@@ -1,6 +1,5 @@
 "use client";
 
-import type { TKeyboardLayout } from "@/components/KeyHeatmap";
 import type { FC } from "react";
 
 import { useMemo } from "react";
@@ -8,8 +7,8 @@ import { IconKeyboard } from "@tabler/icons-react";
 
 import { Card } from "@/components/Card";
 import { KeyHeatmap } from "@/components/KeyHeatmap";
-import { KEYBOARD_LAYOUT_KEY } from "@/constants/storage";
-import { useLocalState } from "@/hooks/useLocalState";
+import { KeyboardLayoutSelect } from "@/containers/KeyboardLayoutSelect";
+import { usePreferences } from "@/hooks/usePreferences";
 
 interface INgram {
   ngram: string;
@@ -20,10 +19,7 @@ interface IKeyHeatmapCardProps {
 }
 
 export const KeyHeatmapCard: FC<IKeyHeatmapCardProps> = ({ ngrams }) => {
-  const [layout, setLayout] = useLocalState<TKeyboardLayout>(
-    KEYBOARD_LAYOUT_KEY,
-    "qwerty",
-  );
+  const { preferences } = usePreferences();
 
   const keyData = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -49,29 +45,9 @@ export const KeyHeatmapCard: FC<IKeyHeatmapCardProps> = ({ ngrams }) => {
           </span>
         </span>
       }
-      action={
-        <select
-          value={layout}
-          onChange={(e) => setLayout(e.target.value as TKeyboardLayout)}
-          className="select select-outline select-xs h-5 w-28 font-normal tracking-normal normal-case"
-        >
-          {LAYOUT_OPTIONS.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      }
+      action={<KeyboardLayoutSelect />}
     >
-      <KeyHeatmap data={keyData} layout={layout} />
+      <KeyHeatmap data={keyData} layout={preferences.keyboardLayout} />
     </Card>
   );
 };
-
-const LAYOUT_OPTIONS: { value: TKeyboardLayout; label: string }[] = [
-  { value: "qwerty", label: "QWERTY" },
-  { value: "colemak", label: "Colemak" },
-  { value: "colemak-dh", label: "Colemak-DH" },
-  { value: "dvorak", label: "Dvorak" },
-  { value: "workman", label: "Workman" },
-];

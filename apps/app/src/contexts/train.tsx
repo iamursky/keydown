@@ -1,6 +1,7 @@
 "use client";
 
 import type { ITypingResult, ITypingView } from "@/utils/TypingSession";
+import type { TLearning } from "@keydown/schemas";
 import type { FC, PropsWithChildren } from "react";
 
 import {
@@ -18,6 +19,13 @@ import { usePreferences } from "@/hooks/usePreferences";
 import { useRefState } from "@/hooks/useRefState";
 import { useToday } from "@/hooks/useToday";
 import { generateText } from "@/utils/generateText";
+import {
+  getFocusLetter,
+  getLearnWpm,
+  getUnlockedLetters,
+  START_PROGRESS,
+  updateProgress,
+} from "@/utils/learning";
 import { loadPendingSessions } from "@/utils/pendingSessions";
 import { periodDateRange } from "@/utils/periodDateRange";
 import { TypingSession } from "@/utils/TypingSession";
@@ -35,6 +43,9 @@ export interface ITrainContext {
   /** Starts over with a new text that targets the mistakes made so far. */
   reset: () => void;
   getResult: () => ITypingResult | null;
+
+  /** Adds the session to the learned letters. Returns the letter it opened, if any. */
+  saveLearning: () => string | null;
 }
 
 const EMPTY_VIEW: ITypingView = {
@@ -53,6 +64,7 @@ export const TrainContext = createContext<ITrainContext>({
   eraseWord: () => {},
   reset: () => {},
   getResult: () => null,
+  saveLearning: () => null,
 });
 
 export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
@@ -62,14 +74,18 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   const sessionRef = useRef<TypingSession | null>(null);
   const lastTypedSessionRef = useRef<TypingSession | null>(null);
 
-  const { preferences } = usePreferences();
+  const { preferences, updatePreferences } = usePreferences();
   const {
     errorMode,
+    keyboardLayout,
+    learning,
+    practiceMode,
     useNumbers,
     usePunctuation,
     useSymbols,
     wordFrequency,
     wordsPerSession,
+    wpmGoal,
   } = preferences;
 
   const [historyStartDate, historyEndDate] = periodDateRange("month", useToday());
@@ -82,6 +98,11 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
     errorMode,
     text: { useNumbers, usePunctuation, useSymbols, wordFrequency, wordsPerSession },
     historyDays: historyStats.data ?? [],
+    practiceMode,
+    keyboardLayout,
+    learning,
+    learnWpm: getLearnWpm(wpmGoal),
+    updatePreferences,
   });
 
   const showSession = useCallback(() => {
@@ -91,7 +112,10 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   //#region Actions
   const getNextText = useCallback(
     (session: TypingSession | null, excludeWords: string[]) => {
-      const { historyDays, text } = settingsRef.current;
+      const { historyDays, keyboardLayout, learning, learnWpm, practiceMode, text } =
+        settingsRef.current;
+
+      const progress = learning[keyboardLayout] ?? START_PROGRESS;
 
       const history = {
         days: historyDays,
@@ -102,6 +126,13 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
       return generateText({
         ...text,
         excludeWords,
+        learning:
+          practiceMode === "learn"
+            ? {
+                letters: getUnlockedLetters(progress),
+                focusLetter: getFocusLetter(progress, learnWpm),
+              }
+            : undefined,
         ngrams: getTargetNgrams(
           session?.ngramStats ?? new Map(),
           history,
@@ -151,6 +182,23 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [showSession]);
 
   const getResult = useCallback(() => sessionRef.current?.getResult() ?? null, []);
+
+  const saveLearning = useCallback(() => {
+    const { keyboardLayout, learning, learnWpm, practiceMode, updatePreferences } =
+      settingsRef.current;
+
+    if (practiceMode !== "learn" || !sessionRef.current) return null;
+
+    const progress = learning[keyboardLayout] ?? START_PROGRESS;
+    const next = updateProgress(progress, sessionRef.current.keyStats, learnWpm);
+    const updated: TLearning = { ...learning, [keyboardLayout]: next };
+
+    updatePreferences({ learning: updated });
+
+    return next.unlocked > progress.unlocked
+      ? (getUnlockedLetters(next).at(-1) ?? null)
+      : null;
+  }, [settingsRef]);
   //#endregion
 
   const resetRef = useRefState(reset);
@@ -160,6 +208,8 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [
     resetRef,
     errorMode,
+    keyboardLayout,
+    practiceMode,
     useNumbers,
     usePunctuation,
     useSymbols,
@@ -188,8 +238,8 @@ export const TrainProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [view.isStarted]);
 
   const value = useMemo<ITrainContext>(
-    () => ({ view, live, typeText, erase, eraseWord, reset, getResult }),
-    [view, live, typeText, erase, eraseWord, reset, getResult],
+    () => ({ view, live, typeText, erase, eraseWord, reset, getResult, saveLearning }),
+    [view, live, typeText, erase, eraseWord, reset, getResult, saveLearning],
   );
 
   return <TrainContext.Provider value={value}>{children}</TrainContext.Provider>;

@@ -1,4 +1,9 @@
-import type { TErrorMode } from "@keydown/schemas";
+import type {
+  TErrorMode,
+  TKeyboardLayout,
+  TKeyboardShape,
+  TPracticeMode,
+} from "@keydown/schemas";
 
 export const DEFAULT_WPM_GOAL = 60;
 export const WPM_GOAL_MIN = 10;
@@ -26,3 +31,7 @@ export const SESSION_LENGTHS = [10, 20, 50, 100];
 export const DEFAULT_HIGHLIGHT_ERRORS = true;
 
 export const DEFAULT_ERROR_MODE: TErrorMode = "continue";
+
+export const DEFAULT_PRACTICE_MODE: TPracticeMode = "words";
+export const DEFAULT_KEYBOARD_LAYOUT: TKeyboardLayout = "qwerty";
+export const DEFAULT_KEYBOARD_SHAPE: TKeyboardShape = "standard";

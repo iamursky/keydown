@@ -157,6 +157,25 @@ describe("TypingSession", () => {
     ]);
   });
 
+  it("keeps the first try of every letter", () => {
+    const { session, press } = start({ text: "Tee to", stopOnError: true });
+
+    press("Texxe to");
+
+    expect(session.keyStats.get("t")).toEqual({
+      hits: 2,
+      errors: 0,
+      timed: 1,
+      totalMs: 100,
+    });
+    expect(session.keyStats.get("e")).toEqual({
+      hits: 1,
+      errors: 1,
+      timed: 1,
+      totalMs: 100,
+    });
+  });
+
   it("adds a chart point for every second", () => {
     const { session, press, now } = start({ text: "abcdefghijklmnopqrstuvwxyz" });
 
