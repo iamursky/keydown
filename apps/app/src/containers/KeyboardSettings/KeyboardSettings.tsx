@@ -37,7 +37,7 @@ export const KeyboardSettings: FC = () => {
           title={
             isZsaShown
               ? "Disconnect the keyboard and forget its layout"
-              : "Connect a Moonlander or Voyager to see your own layout and layers"
+              : "Connect a ZSA keyboard to see your own layout and layers"
           }
           onClick={async () => {
             if (isZsaShown) return zsaKeyboard.disconnect();

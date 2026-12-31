@@ -4,7 +4,14 @@ import { z } from "zod";
 export const OryxIdSchema = z.string().regex(/^[A-Za-z0-9]{1,16}$/);
 
 /** The keyboards we can draw, as Oryx names them. */
-export const ZsaGeometrySchema = z.enum(["moonlander", "voyager", "wireless-voyager"]);
+export const ZsaGeometrySchema = z.enum([
+  "moonlander",
+  "voyager",
+  "wireless-voyager",
+  "ergodox-ez",
+  "ergodox-ez-st",
+  "planck-ez",
+]);
 
 export type TZsaGeometry = z.infer<typeof ZsaGeometrySchema>;
 
