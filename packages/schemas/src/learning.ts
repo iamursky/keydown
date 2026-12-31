@@ -10,8 +10,11 @@ export const KeyboardLayoutSchema = z.enum([
 
 export type TKeyboardLayout = z.infer<typeof KeyboardLayoutSchema>;
 
-/** The keyboard on the screen: rows shifted like on a laptop, or two halves of columns. */
-export const KeyboardShapeSchema = z.enum(["standard", "split"]);
+/**
+ * The keyboard on the screen: rows shifted like on a laptop, two halves of columns,
+ * or a real model.
+ */
+export const KeyboardShapeSchema = z.enum(["standard", "split", "moonlander"]);
 
 export type TKeyboardShape = z.infer<typeof KeyboardShapeSchema>;
 

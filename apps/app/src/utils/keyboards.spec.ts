@@ -5,22 +5,25 @@ import { describe, expect, it } from "vitest";
 import { getKeyboardKeys, getKeysForChar, LAYOUT_ROWS } from "./keyboards";
 
 const LAYOUTS = Object.keys(LAYOUT_ROWS) as TKeyboardLayout[];
-const SHAPES: TKeyboardShape[] = ["standard", "split"];
+const STRAIGHT_SHAPES: TKeyboardShape[] = ["standard", "split"];
+const FULL_SHAPES: TKeyboardShape[] = [...STRAIGHT_SHAPES, "moonlander"];
 const PRINTABLE = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
 
 describe("getKeyboardKeys", () => {
   it("types every printable character in every layout", () => {
     for (const layout of LAYOUTS) {
-      const keys = getKeyboardKeys(layout, "standard");
+      for (const shape of FULL_SHAPES) {
+        const keys = getKeyboardKeys(layout, shape);
 
-      expect(PRINTABLE.filter((char) => getKeysForChar(keys, char).length === 0)).toEqual(
-        [],
-      );
+        expect(
+          PRINTABLE.filter((char) => getKeysForChar(keys, char).length === 0),
+        ).toEqual([]);
+      }
     }
   });
 
   it("never puts two keys in one place", () => {
-    for (const shape of SHAPES) {
+    for (const shape of STRAIGHT_SHAPES) {
       const keys = getKeyboardKeys("qwerty", shape);
 
       for (const a of keys) {
@@ -49,6 +52,16 @@ describe("getKeyboardKeys", () => {
 });
 
 describe("getKeysForChar", () => {
+  it("prefers a key that needs no Shift", () => {
+    const place = { x: 0, y: 0 };
+    const keys = [
+      { ...place, id: "quote", label: "'", chars: ["'", '"'] },
+      { ...place, id: "double-quote", label: '"', chars: ['"'] },
+    ];
+
+    expect(getKeysForChar(keys, '"').map(({ id }) => id)).toEqual(["double-quote"]);
+  });
+
   it("adds the Shift of the other hand", () => {
     const ids = (char: string) =>
       getKeysForChar(getKeyboardKeys("qwerty", "split"), char).map(({ id }) => id);

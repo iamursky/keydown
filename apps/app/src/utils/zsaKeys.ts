@@ -1,37 +1,26 @@
-import type { TZsaPosition } from "@/constants/zsa";
-import type { IKeyboardKey, TFinger } from "@/utils/keyboards";
+import type { IKeyboardKey } from "@/utils/keyboards";
 import type { TZsaAction, TZsaKey, TZsaLayout } from "@keydown/schemas";
 
-import { ZSA_GEOMETRIES } from "@/constants/zsa";
 import { getKeysForChar, toShifted } from "@/utils/keyboards";
-import { getZsaKeyId } from "@/utils/zsaReports";
+import { getZsaPlaces } from "@/utils/zsaPlaces";
 
 /** Returns the keys of one layer, or null when they don't fit the keyboard. */
 export function getZsaKeys(layout: TZsaLayout, layer: number): IKeyboardKey[] | null {
-  const positions = ZSA_GEOMETRIES[layout.geometry];
+  const places = getZsaPlaces(layout.geometry);
   const keys = layout.layers[layer]?.keys;
 
-  if (keys?.length !== positions.length) return null;
+  if (keys?.length !== places.length) return null;
 
-  const rightEdge = Math.max(...positions.map(([, , x]) => x));
-
-  return positions.map((position, i) => {
-    const [column, row, x, y, width, height] = position;
+  return places.map((place, i) => {
     const own = keys[i];
     const key = isTransparent(own) ? (layout.layers[0].keys[i] ?? own) : own;
     const chars = getChars(key.tap);
 
     return {
-      id: getZsaKeyId(column, row),
-      x,
-      y,
-      width,
-      height,
+      ...place,
       label: getLabel(key, chars),
       chars,
       role: isShift(key.tap) || isShift(key.hold) ? "shift" : undefined,
-      isHome: isHomeKey(position, rightEdge),
-      finger: getFinger(position, rightEdge),
       layer: key.hold?.layer ?? key.tap?.layer ?? undefined,
     };
   });
@@ -61,47 +50,6 @@ export function getZsaKeyIdsForChar(
 
   return [];
 }
-
-//#region Position
-/* Rows 0 to 5 of the matrix are the left half, 6 to 11 the right one. The last
- * row of each half is under the thumb. */
-const THUMB_ROWS = [5, 11];
-const HOME_ROWS = [2, 8];
-const RIGHT_HALF_ROW = 6;
-
-/* From the edge of the keyboard to its middle. The little finger has two columns. */
-const FINGERS = [
-  "little",
-  "little",
-  "ring",
-  "middle",
-  "index",
-  "index",
-  "index",
-] as const;
-const HOME_COLUMN = 4;
-
-function getEdgeDistance([, row, x]: TZsaPosition, rightEdge: number): number {
-  return row < RIGHT_HALF_ROW ? x : rightEdge - x;
-}
-
-function getFinger(position: TZsaPosition, rightEdge: number): TFinger {
-  const [, row] = position;
-
-  if (THUMB_ROWS.includes(row)) return "thumb";
-
-  const hand = row < RIGHT_HALF_ROW ? "left" : "right";
-
-  return `${hand} ${FINGERS[getEdgeDistance(position, rightEdge)] ?? "index"}`;
-}
-
-function isHomeKey(position: TZsaPosition, rightEdge: number): boolean {
-  return (
-    HOME_ROWS.includes(position[1]) &&
-    getEdgeDistance(position, rightEdge) === HOME_COLUMN
-  );
-}
-//#endregion
 
 //#region Key codes
 function isTransparent({ tap, hold }: TZsaKey): boolean {
@@ -136,11 +84,11 @@ function getChars(action: TZsaAction | null | undefined): string[] {
 
 function getLabel(key: TZsaKey, chars: string[]): string {
   if (key.customLabel) return key.customLabel;
-  if (chars.length > 0) return chars[0].trim();
 
   const action = key.tap ?? key.hold;
 
   if (!action) return "";
+  if (chars.length > 0 && chars[0] !== "\n") return chars[0].trim();
   if (isShift(action)) return "shift";
   if (action.layer != null) return `L${action.layer}`;
 
@@ -150,6 +98,8 @@ function getLabel(key: TZsaKey, chars: string[]): string {
 const CHARS: Partial<Record<string, string>> = {
   SPACE: " ",
   SPC: " ",
+  ENTER: "\n",
+  ENT: "\n",
   MINUS: "-",
   MINS: "-",
   EQUAL: "=",

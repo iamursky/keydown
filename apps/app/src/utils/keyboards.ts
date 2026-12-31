@@ -1,5 +1,7 @@
 import type { TKeyboardLayout, TKeyboardShape } from "@keydown/schemas";
 
+import { getZsaPlaces } from "@/utils/zsaPlaces";
+
 export interface IKeyboardKey {
   id: string;
   /** In key widths, from the top left corner. */
@@ -7,6 +9,10 @@ export interface IKeyboardKey {
   y: number;
   width?: number;
   height?: number;
+  /** In degrees, clockwise around the center of the key. */
+  turn?: number;
+  /** The top edge goes up to a point, like on the big thumb key of Moonlander. */
+  isPeaked?: boolean;
   label: string;
   /** What the key types without and with Shift. */
   chars: string[];
@@ -29,6 +35,12 @@ export type TFinger =
   | "right ring"
   | "right little";
 
+export const SHAPE_NAMES: Record<TKeyboardShape, string> = {
+  standard: "Standard",
+  split: "Split",
+  moonlander: "Moonlander",
+};
+
 /** The rows of an ANSI keyboard, top to bottom, as each layout fills them. */
 export const LAYOUT_ROWS: Record<TKeyboardLayout, string[]> = {
   qwerty: ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
@@ -50,6 +62,8 @@ export function getKeyboardKeys(
   layout: TKeyboardLayout,
   shape: TKeyboardShape,
 ): IKeyboardKey[] {
+  if (shape === "moonlander") return getMoonlanderKeys(layout);
+
   const place = shape === "split" ? placeSplit : placeStandard;
 
   const keys = LAYOUT_ROWS[layout].flatMap((rowChars, row) =>
@@ -68,7 +82,10 @@ export function getKeyboardKeys(
 
 /** Returns the keys to press for the character: with Shift, the opposite one. */
 export function getKeysForChar(keys: IKeyboardKey[], char: string): IKeyboardKey[] {
-  const key = keys.find(({ chars }) => chars.includes(char));
+  /* A key that types it without Shift is better: some keyboards have both. */
+  const key =
+    keys.find(({ chars }) => chars[0] === char) ??
+    keys.find(({ chars }) => chars.includes(char));
 
   if (!key) return [];
   if (key.chars[0] === char) return [key];
@@ -254,4 +271,48 @@ const SPLIT_EXTRA_KEYS: IKeyboardKey[] = [
   { id: "cmd-right", x: 10, y: 4, label: "cmd", chars: [] },
   { id: "ctrl-right", x: 13, y: 4.4, label: "ctrl", chars: [] },
 ];
+//#endregion
+
+//#region Moonlander
+/* The layout that ZSA ships, in the order of Oryx. A character is its place on
+ * QWERTY, a word is the name of a key, "" is a key with nothing to show. */
+const MOONLANDER_LEGENDS = [
+  ...["=", "1", "2", "3", "4", "5", "←"],
+  ...["del", "q", "w", "e", "r", "t", ""],
+  ...["back", "a", "s", "d", "f", "g", ""],
+  ...["shift", "z", "x", "c", "v", "b"],
+  ...["`", "", "", "←", "→"],
+  ...["alt", " ", "back", "cmd"],
+
+  ...["→", "6", "7", "8", "9", "0", "-"],
+  ...["", "y", "u", "i", "o", "p", "\\"],
+  ...["", "h", "j", "k", "l", ";", "'"],
+  ...["n", "m", ",", ".", "/", "shift"],
+  ...["↑", "↓", "[", "]", ""],
+  ...["esc", "alt", "tab", "enter"],
+];
+
+function getMoonlanderKeys(layout: TKeyboardLayout): IKeyboardKey[] {
+  return getZsaPlaces("moonlander").map((place, i) => ({
+    ...place,
+    ...getLegend(MOONLANDER_LEGENDS[i], layout),
+  }));
+}
+
+function getLegend(
+  legend: string,
+  layout: TKeyboardLayout,
+): Pick<IKeyboardKey, "label" | "chars" | "role"> {
+  if (legend === " ") return { label: "", chars: [" "], role: "space" };
+  if (legend === "enter") return { label: legend, chars: ["\n"], role: "enter" };
+  if (legend === "shift") return { label: legend, chars: [], role: "shift" };
+
+  const row = LAYOUT_ROWS.qwerty.findIndex((chars) => legend && chars.includes(legend));
+
+  if (row === -1) return { label: legend, chars: [] };
+
+  const char = LAYOUT_ROWS[layout][row][LAYOUT_ROWS.qwerty[row].indexOf(legend)];
+
+  return { label: char, chars: [char, toShifted(char)] };
+}
 //#endregion

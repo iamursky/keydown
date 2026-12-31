@@ -38,6 +38,32 @@ describe("getZsaKeys", () => {
     expect(getZsaKeys(LAYOUT, 1)?.[39].label).toBe("j");
   });
 
+  it("puts the keys of Moonlander in the order of Oryx", () => {
+    const codes = new Map([
+      [32, "KC_1"],
+      [33, "KC_2"],
+      [63, "KC_3"],
+      [68, "KC_4"],
+      [69, "KC_5"],
+    ]);
+    const keys = Array.from({ length: 72 }, (_, i) => ({
+      tap: { code: codes.get(i) ?? "KC_NO" },
+    }));
+    const layout = { ...LAYOUT, geometry: "moonlander" as const };
+    const drawn = getZsaKeys({ ...layout, layers: [{ title: "", keys }] }, 0) ?? [];
+    const idOf = (label: string) => drawn.find((key) => key.label === label)?.id;
+
+    /* The big thumb key, the thumb row, and the bottom row of the right half. */
+    expect(["1", "2"].map(idOf)).toEqual(["3-5", "0-5"]);
+    expect(["3", "4", "5"].map(idOf)).toEqual(["2-10", "3-11", "4-11"]);
+  });
+
+  it("knows Enter", () => {
+    const enter = getZsaKeys(LAYOUT, 0)?.[24];
+
+    expect(enter).toMatchObject({ label: "enter", chars: ["\n"] });
+  });
+
   it("does not draw keys that don't fit the keyboard", () => {
     expect(getZsaKeys({ ...LAYOUT, geometry: "moonlander" }, 0)).toBeNull();
     expect(getZsaKeys(LAYOUT, 7)).toBeNull();
