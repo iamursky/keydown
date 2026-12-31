@@ -56,7 +56,7 @@ variable "google_oauth_client_id" {
 variable "github_oauth_client_id" {
   description = "GitHub OAuth App client id (public identifier)."
   type        = string
-  default     = "Ov23liU78B97mv6H6Zkv"
+  default     = "Ov23liRvnCHYPCkFTCgC"
 }
 
 variable "error_alert_email" {

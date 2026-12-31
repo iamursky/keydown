@@ -72,8 +72,8 @@ Single flat stack for the **keydownio** GCP project. State in GCS (`gs://keydown
    - `keydown.io` — A/AAAA records printed by the App Hosting console when adding the custom domain.
 9. **Console-side (once):**
    - App Hosting: backend `web`, connect `iamursky/keydown`, root dir `/apps/app`, live branch `main`; custom domain `keydown.io`.
-   - OAuth clients: the Google web client needs the redirect URI `https://keydown.io/api/auth/oauth/google/callback` (plus `http://localhost:3000/...` for dev); the GitHub app needs the callback `https://keydown.io/api/auth/oauth/github/callback` and the **Email addresses: Read-only** account permission.
-   - Authentication → Sign-in method: enable Google + GitHub. The Google provider's Web SDK client ID must be the same client that mints the id_token (`google_oauth_client_id`), otherwise `signInWithIdp` rejects it.
+   - OAuth clients: the Google web client needs the redirect URI `https://keydown.io/api/auth/oauth/google/callback` (plus `http://localhost:3000/...` for dev); the GitHub OAuth App `KeyDown` (owned by `iamursky`) needs the callback `https://keydown.io/api/auth/oauth/github/callback`. Deleting the account or organization that owns it suspends the app (`error=application_suspended`): transfer it first.
+   - Authentication → Sign-in method: enable Google + GitHub. The Google provider's Web SDK client ID must be the same client that mints the id_token (`google_oauth_client_id`), otherwise `signInWithIdp` rejects it. The GitHub provider holds the same client id and secret as the API (`github_oauth_client_id`, `GITHUB_OAUTH_CLIENT_SECRET`): change them in both places.
    - App Check: keep enforcement **off** for Authentication — the API's Identity Toolkit REST calls carry no App Check token.
    - Resend: verify the `keydown.io` domain (sender `noreply@keydown.io`); mail from an unverified domain is silently dropped.
 
