@@ -1,33 +1,26 @@
-import type { FC, ReactNode } from "react";
+import type { FC } from "react";
 
 import { IconGauge, IconHash, IconPercentage, IconTypography } from "@tabler/icons-react";
 
+import { GoalProgressSkeleton } from "@/components/GoalProgress";
 import { Stats } from "@/components/Stats";
-
-const progressDescription: ReactNode = (
-  <div className="stat-desc mt-1 flex flex-col gap-1">
-    <progress className="progress progress-accent h-1" value={0} max={100} />
-    <span className="text-base-content/50 text-xs">
-      goal <span className="skeleton inline-block h-3 w-6 align-middle" />
-    </span>
-  </div>
-);
 
 export const AggregateStatsCardSkeleton: FC = () => (
   <Stats
     loading
     stats={[
       {
-        label: "WPM",
+        label: "Words per minute",
+        isMain: true,
         icon: IconGauge,
         value: 80,
-        description: progressDescription,
+        description: <GoalProgressSkeleton />,
       },
       {
         label: "Accuracy",
         icon: IconPercentage,
         value: "98.8%",
-        description: progressDescription,
+        description: <GoalProgressSkeleton />,
       },
       {
         label: "Sessions",

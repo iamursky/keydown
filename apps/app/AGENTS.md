@@ -51,7 +51,27 @@ Components and utilities are contained under `src/`, for example:
 - Use `useDebounce` from `@/hooks/useDebounce` when debouncing values (e.g. before saving to an external system) — never manually implement debounce with `setTimeout`/`clearTimeout` in effects
 - When adding an import to replace hardcoded values, always include both the import and all value replacements in the same edit — never add an import without using it
 - All named constants live in `src/constants/` — check there before hardcoding a value, and add new constants there when introducing a value used in more than one place
-- Never use hardcoded color values (e.g. `oklch(20% 0 0)`) in inline styles or arbitrary Tailwind classes — always use DaisyUI semantic Tailwind classes (e.g. `bg-base-300`, `border-base-content/30`, `text-base-content/50`). This applies to arbitrary shadow values too — use `color-mix(in_oklab,var(--color-primary)_7%,transparent)` instead of hardcoded `oklch(...)` inside `shadow-[...]`
-- Color conventions: `bg-base-200` for backgrounds, `border-base-content/30` for borders, `text-base-content/50` for secondary text, `text-base-content` for primary text, `xxx-primary` for accents (e.g. `bg-primary`, `text-primary`), `xxx-primary/50` for faded accents
+- Never use hardcoded color values (e.g. `oklch(20% 0 0)`) in inline styles or arbitrary Tailwind classes — always use DaisyUI semantic Tailwind classes (e.g. `bg-base-300`, `border-base-content/30`, `text-base-content/65`). This applies to arbitrary shadow values too — use `color-mix(in_oklab,var(--color-primary)_7%,transparent)` instead of hardcoded `oklch(...)` inside `shadow-[...]`
+- Visual style: strict and flat. Graphite surfaces, one accent, no gradients, glows, shadows, 3D or decorative motion. Keys are drawn with the `keycap` classes from `globals.css`. What changes on every key press is never animated
+- Color conventions: `bg-base-200` for the page, `bg-base-100` for panels (no border around them), `bg-base-300` for recessed areas, `text-base-content/65` for secondary text, `text-base-content` for primary text, `xxx-primary` for the accent, only on the main action, the active choice and the key to press
+- Fonts: Geist for the interface, Geist Mono for the text to type
 - Never destructure react-query hooks at the call site — always assign the full result to a variable and access `.data` from it (e.g. `const goals = useGoals();` then `goals.data?.wpmGoal`, not `const { data: goals } = useGoals()`)
 - File-level constants, helper functions, and sub-components must be declared **after** the exported component — never before it
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

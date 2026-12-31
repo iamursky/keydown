@@ -2,6 +2,7 @@ import type { FC } from "react";
 
 import { IconGauge, IconHash, IconPercentage, IconTypography } from "@tabler/icons-react";
 
+import { GoalProgress } from "@/components/GoalProgress";
 import { Stats } from "@/components/Stats";
 
 interface IAggregateStatsCardProps {
@@ -27,34 +28,17 @@ export const AggregateStatsCard: FC<IAggregateStatsCardProps> = ({
     loading={loading}
     stats={[
       {
-        label: "WPM",
+        label: "Words per minute",
+        isMain: true,
         value: wpm,
         icon: IconGauge,
-        description: (
-          <div className="stat-desc mt-1 flex flex-col gap-1">
-            <progress
-              className="progress progress-accent h-1"
-              value={Math.min(100, (wpm / wpmGoal) * 100)}
-              max={100}
-            />
-            <span className="text-base-content/50 text-xs">goal {wpmGoal}</span>
-          </div>
-        ),
+        description: <GoalProgress value={wpm} goal={wpmGoal} />,
       },
       {
         label: "Accuracy",
         value: `${accuracy}%`,
         icon: IconPercentage,
-        description: (
-          <div className="stat-desc mt-1 flex flex-col gap-1">
-            <progress
-              className="progress progress-accent h-1"
-              value={Math.min(100, (accuracy / accuracyGoal) * 100)}
-              max={100}
-            />
-            <span className="text-base-content/50 text-xs">goal {accuracyGoal}%</span>
-          </div>
-        ),
+        description: <GoalProgress value={accuracy} goal={accuracyGoal} unit="%" />,
       },
       {
         label: "Sessions",

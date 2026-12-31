@@ -35,13 +35,13 @@ export const ProgressCard: FC<IProgressCardProps> = ({
         <div className="flex items-center gap-1">
           <Dropdown
             trigger={label}
-            triggerClassName="text-primary flex cursor-pointer items-center uppercase underline decoration-dashed underline-offset-4 hover:opacity-80"
+            triggerClassName="text-primary flex cursor-pointer items-center underline decoration-dashed underline-offset-4 hover:opacity-80"
             items={periods}
             activeValue={period}
             onSelect={handlePeriodSelect}
             className="w-fit min-w-28"
           />
-          <span>progress</span>
+          <span>speed</span>
         </div>
       }
     >

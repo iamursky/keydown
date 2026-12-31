@@ -13,7 +13,7 @@ export const StreakCardSkeleton: FC = () => (
         value: "5 days",
         icon: IconFlame,
         description: (
-          <p className="stat-desc skeleton mt-1 w-fit text-xs text-transparent">
+          <p className="skeleton mt-2 w-fit text-sm text-transparent">
             Finish one session today to keep it.
           </p>
         ),

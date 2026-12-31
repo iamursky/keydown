@@ -7,7 +7,7 @@ export const SharedSessionOwnerCardSkeleton: FC = () => (
     </div>
     <div className="flex flex-col gap-1 leading-none">
       <p className="skeleton h-4 w-20 rounded-md" />
-      <p className="text-base-content/50 text-xs">Session owner</p>
+      <p className="text-base-content/65 text-xs">Session owner</p>
     </div>
   </div>
 );

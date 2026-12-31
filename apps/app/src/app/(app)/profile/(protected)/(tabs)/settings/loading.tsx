@@ -9,13 +9,13 @@ import { LinkedProvidersCardSkeleton } from "./LinkedProvidersCard";
 import { PasswordCardSkeleton } from "./PasswordCard";
 
 const SettingsPage: FC = () => (
-  <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-2 lg:gap-8 lg:py-8">
-    <div className="flex flex-col gap-4 lg:gap-8">
+  <div className="grid grid-cols-1 gap-4 py-4 md:gap-5 md:py-5 lg:grid-cols-2">
+    <div className="flex flex-col gap-4 md:gap-5">
       <AccountCardSkeleton />
       <LinkedProvidersCardSkeleton />
       <AccountDataSkeleton />
     </div>
-    <div className="flex flex-col gap-4 lg:gap-8">
+    <div className="flex flex-col gap-4 md:gap-5">
       <EmailCardSkeleton />
       <PasswordCardSkeleton />
       <LeaderboardJoinCardSkeleton />

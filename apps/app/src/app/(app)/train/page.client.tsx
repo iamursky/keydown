@@ -13,13 +13,16 @@ import { IconArrowBack } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useUpdateStats } from "@/api/updateStats";
-import { HotkeyButton } from "@/components/HotkeyButton";
 import { LegalFooter } from "@/components/LegalFooter";
+import { Logo } from "@/components/Logo";
 import { LEARN_PARAM } from "@/constants/learning";
 import { queryKeys } from "@/constants/queryKeys";
 import { TRAIN_INPUT_ID } from "@/constants/train";
+import { KeyboardSettings } from "@/containers/KeyboardSettings";
 import { LearningProgress } from "@/containers/LearningProgress";
+import { LiveStats } from "@/containers/LiveStats";
 import { TrainKeyboard } from "@/containers/TrainKeyboard";
+import { TrainModes } from "@/containers/TrainModes";
 import { TrainSettings } from "@/containers/TrainSettings";
 import { UserCard } from "@/containers/UserCard";
 import { useAuth } from "@/contexts/auth";
@@ -45,7 +48,6 @@ import { HotkeysListener } from "./hotkeys";
 export const CSRTrainerPage: FC = () => {
   const {
     view,
-    live,
     emptyReason,
     erase,
     eraseWord,
@@ -255,69 +257,86 @@ export const CSRTrainerPage: FC = () => {
   }, [handleFinishSession, isLineEndRef, typeText]);
   //#endregion
 
+  const keyboardSettings = (
+    <div
+      className={clsx("transition-opacity duration-150", {
+        "invisible opacity-0": isStarted,
+      })}
+    >
+      <KeyboardSettings />
+    </div>
+  );
+
   return (
     <div
-      className="flex h-dvh flex-col p-4 md:p-8"
+      className="flex h-dvh flex-col p-4 md:px-8 md:py-5"
       onKeyDown={(e) => {
         if (e.key !== "Tab" || isTextField(e.target)) return;
         e.preventDefault();
       }}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 md:gap-6 lg:gap-8">
-        <header className="flex items-center justify-between">
-          <UserCard />
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Logo />
 
-          {/* Mobile session controls */}
           <div
-            className={clsx("transition-opacity duration-300", {
-              "invisible opacity-0": !canFinish,
-              "xl:hidden": isDesktop,
-            })}
+            className={clsx(
+              "order-last w-full transition-opacity duration-150 md:order-none md:w-auto",
+              { "invisible opacity-0": isStarted },
+            )}
           >
-            <div className="relative flex items-center">
-              <button
-                className="btn btn-ghost btn-xs text-base-content/50 absolute right-[calc(100%+0.5rem)]"
-                onKeyDown={(e) => e.preventDefault()}
-                onClick={reset}
-              >
-                Reset
-              </button>
-              <button
-                className="btn btn-outline btn-sm"
-                onKeyDown={(e) => e.preventDefault()}
-                onClick={handleFinishSession}
-              >
-                Finish
-              </button>
-            </div>
+            <TrainModes />
           </div>
 
-          {/* Desktop Helpers */}
-          <div
-            className={clsx("hidden items-center gap-4 transition-opacity duration-300", {
-              "invisible opacity-0": !canFinish,
-              "xl:flex": isDesktop,
-            })}
-          >
-            <HotkeyButton
-              buttonText="Enter"
-              buttonIcon={<IconArrowBack />}
-              labelText="Finish session"
-            />
-            <HotkeyButton buttonText="Esc" labelText="Reset" />
+          <div className="flex min-h-10 items-center gap-2 md:justify-self-end">
+            {canFinish ? (
+              <>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onKeyDown={(e) => e.preventDefault()}
+                  onClick={reset}
+                >
+                  Reset
+                  {isDesktop && (
+                    <kbd className="kbd kbd-sm hidden xl:inline-flex">Esc</kbd>
+                  )}
+                </button>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onKeyDown={(e) => e.preventDefault()}
+                  onClick={handleFinishSession}
+                >
+                  Finish
+                  {isDesktop && (
+                    <IconArrowBack
+                      size={18}
+                      aria-hidden="true"
+                      className="hidden xl:block"
+                    />
+                  )}
+                </button>
+              </>
+            ) : (
+              <UserCard />
+            )}
           </div>
         </header>
 
-        <div
-          className={clsx("flex flex-col gap-4 transition-opacity duration-300", {
-            "invisible opacity-0": isStarted,
-          })}
-        >
-          <TrainSettings />
-          {practiceMode === "learn" && <LearningProgress />}
+        {/* The settings give their place to the numbers once the typing starts. */}
+        <div className="grid items-center justify-items-center *:[grid-area:1/1]">
+          <div
+            className={clsx(
+              "flex flex-col items-center gap-3 transition-opacity duration-150",
+              { "invisible opacity-0": isStarted },
+            )}
+          >
+            <TrainSettings />
+            {practiceMode === "learn" && <LearningProgress />}
+          </div>
+          {isStarted && <LiveStats />}
         </div>
 
-        <div className="relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-4">
+        <div className="relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-5">
           {!isDesktop && (
             <input
               ref={hiddenInputRef}
@@ -334,8 +353,7 @@ export const CSRTrainerPage: FC = () => {
           <p
             ref={textRef}
             className={clsx(
-              "relative leading-relaxed",
-              hasLines ? "font-mono whitespace-pre-wrap" : "text-center tracking-wide",
+              "relative w-full max-w-4xl font-mono leading-relaxed whitespace-pre-wrap [font-variant-ligatures:none]",
               getTextSize(hasLines, text.length > longTextLength),
               /* Leaves room for the keyboard under a long text. */
               {
@@ -371,18 +389,18 @@ export const CSRTrainerPage: FC = () => {
           </p>
 
           {emptyReason && (
-            <p className="text-base-content/50 text-center">
+            <p className="text-base-content/65 text-center">
               {EMPTY_MESSAGES[emptyReason]}
             </p>
           )}
 
-          <p className="text-base-content/50 h-6 text-sm tabular-nums" aria-hidden="true">
-            {live &&
-              `${Math.round(live.wpm)} wpm · ${Math.floor(live.accuracy)}% · ${totalWords}/${wordsPerSession}`}
-          </p>
-
           {/* A phone has its own keyboard on the screen. */}
-          {showKeyboard && !isKeyboardOpen && <TrainKeyboard />}
+          {!isKeyboardOpen &&
+            (showKeyboard ? (
+              <TrainKeyboard>{keyboardSettings}</TrainKeyboard>
+            ) : (
+              keyboardSettings
+            ))}
         </div>
 
         <LegalFooter />
@@ -412,7 +430,7 @@ const TextChar: FC<ITextCharProps> = ({
 
   if (char === "\n") {
     return (
-      <span data-char className={isCurrent ? "text-primary" : "text-base-content/20"}>
+      <span data-char className={isCurrent ? "text-primary" : "text-base-content/30"}>
         {" ↵\n"}
       </span>
     );
@@ -421,14 +439,14 @@ const TextChar: FC<ITextCharProps> = ({
   return (
     <span
       data-char
-      className={clsx("transition-colors duration-150", {
-        "text-primary/35": mark && (!highlightErrors || mark === "correct"),
-        "text-error/50": highlightErrors && mark === "error",
-        "text-warning/50": highlightErrors && mark === "fixed",
-        "text-primary": isCurrent && !isCurrentSpace && !isBlocked,
-        "text-error": isCurrent && isBlocked,
-        "border-primary inline-block border-b-2 align-baseline leading-none":
-          isCurrentSpace,
+      className={clsx({
+        "text-base-content/45": mark && (!highlightErrors || mark === "correct"),
+        "text-error underline decoration-2 underline-offset-8":
+          highlightErrors && mark === "error",
+        "text-warning": highlightErrors && mark === "fixed",
+        /* The next character looks like the key to press. */
+        "bg-primary text-primary-content": isCurrent && !isBlocked,
+        "bg-error text-error-content": isCurrent && isBlocked,
       })}
     >
       {isCurrentSpace ? "\u00a0" : char}
@@ -439,7 +457,7 @@ const TextChar: FC<ITextCharProps> = ({
 function getTextSize(hasLines: boolean, isLong: boolean): string {
   if (hasLines) return "text-sm sm:text-base md:text-xl";
 
-  return isLong ? "text-base sm:text-lg md:text-2xl" : "text-xl sm:text-2xl md:text-4xl";
+  return isLong ? "text-base sm:text-lg md:text-2xl" : "text-xl sm:text-2xl md:text-3xl";
 }
 
 interface ITextPart {

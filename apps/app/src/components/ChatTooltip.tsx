@@ -15,7 +15,7 @@ export function ChartTooltip<
   TName extends TNameType = TNameType,
 >({ label, children }: TChartTooltipProps<TValue, TName>) {
   return (
-    <div className="border-base-content/30 bg-base-300 text-base-content/50 flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs shadow-lg">
+    <div className="border-base-content/30 bg-base-300 text-base-content/65 flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs shadow-lg">
       <p className="text-base-content font-semibold">{label}</p>
       {children}
     </div>

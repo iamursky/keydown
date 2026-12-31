@@ -39,23 +39,25 @@ export const PeriodChart: FC<IPeriodChartProps> = ({ loading = false, data, peri
 
   return (
     <ResponsiveContainer width="100%" height={256}>
-      <BarChart data={data} barCategoryGap="15%">
+      <BarChart data={data} barCategoryGap="20%">
         <CartesianGrid
           vertical={false}
           stroke="var(--color-base-content)"
-          strokeOpacity={0.5}
-          strokeDasharray="8 8"
+          strokeOpacity={0.12}
         />
         <XAxis
           dataKey="day"
+          axisLine={false}
+          tickLine={false}
           interval={xAxisInterval}
-          tick={{ fill: "var(--color-base-content)" }}
+          tick={{ fill: "var(--color-base-content)", opacity: 0.7, fontSize: 14 }}
         />
         <YAxis
-          domain={["dataMin - 2", "dataMax + 2"]}
-          width={30}
+          axisLine={false}
+          tickLine={false}
+          width={36}
           allowDecimals={false}
-          tick={{ fill: "var(--color-base-content)" }}
+          tick={{ fill: "var(--color-base-content)", opacity: 0.7, fontSize: 14 }}
         />
         <Tooltip
           content={WpmTooltip}
@@ -65,19 +67,8 @@ export const PeriodChart: FC<IPeriodChartProps> = ({ loading = false, data, peri
           }}
         />
         <Bar
-          dataKey="accuracy"
-          radius={[3, 3, 0, 0]}
-          shape={(props: BarShapeProps) => (
-            <Rectangle
-              {...props}
-              fill="color-mix(in oklab, var(--color-base-content) 30%, var(--color-base-200))"
-              strokeWidth={0}
-            />
-          )}
-        />
-        <Bar
           dataKey="wpm"
-          radius={[3, 3, 0, 0]}
+          radius={[8, 8, 0, 0]}
           shape={(props: BarShapeProps) => (
             <Rectangle {...props} fill="var(--color-primary)" strokeWidth={0} />
           )}
@@ -90,15 +81,17 @@ export const PeriodChart: FC<IPeriodChartProps> = ({ loading = false, data, peri
 function WpmTooltip(props: TChartTooltipProps) {
   if (!props.active || !props.payload.length) return null;
 
+  const { wpm, accuracy } = props.payload[0].payload as IPeriodChartEntry;
+
   return (
     <ChartTooltip {...props}>
       <div className="flex items-center gap-1.5">
         <span className="bg-primary inline-block h-2 w-2 rounded-full" />
-        {props.payload[1].value} wpm
+        {wpm} wpm
       </div>
       <div className="flex items-center gap-1.5">
         <span className="bg-base-content/40 inline-block h-2 w-2 rounded-full" />
-        {props.payload[0].value}% acc
+        {accuracy}% accuracy
       </div>
     </ChartTooltip>
   );

@@ -26,7 +26,7 @@ export const BookSettings: FC = () => {
           updatePreferences({ bookId: BookIdSchema.parse(e.target.value) });
           e.target.blur();
         }}
-        className="select select-outline select-xs h-5 w-44"
+        className="select select-outline select-sm h-8 w-52"
       >
         {BookIdSchema.options.map((bookId) => (
           <option key={bookId} value={bookId}>
@@ -36,10 +36,10 @@ export const BookSettings: FC = () => {
       </select>
       {position > 0 && (
         <>
-          <span className="text-base-content/50 text-xs">{percent}% done</span>
+          <span className="text-base-content/65 text-sm">{percent}% done</span>
           <button
             type="button"
-            className="btn btn-ghost btn-xs text-base-content/50 font-normal"
+            className="btn btn-ghost btn-sm text-base-content/65 font-normal"
             onMouseDown={(e) => e.preventDefault()}
             onClick={restartReading}
           >

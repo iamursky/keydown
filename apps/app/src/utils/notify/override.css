@@ -11,8 +11,9 @@
 }
 
 .Toastify__toast-container--bottom-right {
-  bottom: 32px;
-  right: 32px;
+  /* Above the feedback button. */
+  bottom: 72px;
+  right: 16px;
 }
 
 .Toastify__toast-container--bottom-center {

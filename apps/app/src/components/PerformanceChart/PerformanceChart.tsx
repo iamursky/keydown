@@ -4,10 +4,10 @@ import type { TooltipProps } from "recharts/types/component/Tooltip";
 import type { CartesianChartProps } from "recharts/types/util/types";
 
 import {
+  Area,
   Bar,
   CartesianGrid,
   ComposedChart,
-  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -27,8 +27,7 @@ export function PerformanceChart<T>({ data, tooltip }: TChartDataPoint<T>) {
           yAxisId="wpm"
           vertical={false}
           stroke="var(--color-base-content)"
-          strokeOpacity={0.25}
-          strokeDasharray="8 8"
+          strokeOpacity={0.12}
         />
         <XAxis
           dataKey="second"
@@ -39,8 +38,11 @@ export function PerformanceChart<T>({ data, tooltip }: TChartDataPoint<T>) {
         />
         <YAxis
           yAxisId="wpm"
-          domain={["dataMin - 5", "dataMax + 5"]}
-          width={24}
+          domain={[
+            (min: number) => Math.max(0, Math.floor(min) - 5),
+            (max: number) => Math.ceil(max) + 5,
+          ]}
+          width={32}
           axisLine={false}
           tickLine={false}
           stroke="var(--color-base-content)"
@@ -48,8 +50,8 @@ export function PerformanceChart<T>({ data, tooltip }: TChartDataPoint<T>) {
           opacity={0.5}
           tick={{
             fill: "var(--color-base-content)",
-            opacity: 0.5,
-            fontSize: 12,
+            opacity: 0.7,
+            fontSize: 14,
           }}
         />
         <YAxis
@@ -66,21 +68,23 @@ export function PerformanceChart<T>({ data, tooltip }: TChartDataPoint<T>) {
           opacity={0.5}
         />
         <Tooltip content={tooltip} />
-        <Line
+        <Area
           yAxisId="wpm"
           dataKey="wpm"
           type="monotone"
           stroke="var(--color-primary)"
+          fill="var(--color-primary)"
+          fillOpacity={0.14}
           dot={false}
-          strokeWidth={2}
+          strokeWidth={3}
           connectNulls
         />
         <Bar
           yAxisId="errors"
           dataKey="errors"
           fill="var(--color-error)"
-          opacity={0.5}
-          maxBarSize={12}
+          radius={[4, 4, 0, 0]}
+          maxBarSize={10}
         />
       </ComposedChart>
     </ResponsiveContainer>

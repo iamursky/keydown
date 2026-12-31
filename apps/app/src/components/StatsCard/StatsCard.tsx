@@ -7,6 +7,7 @@ import {
   IconTypography,
 } from "@tabler/icons-react";
 
+import { GoalProgress } from "@/components/GoalProgress";
 import { Stats } from "@/components/Stats";
 
 interface IStatsCardProps {
@@ -32,38 +33,18 @@ export const StatsCard: FC<IStatsCardProps> = ({
     loading={loading}
     stats={[
       {
-        label: "Words",
-        value: totalWords.toLocaleString(),
-        icon: IconTypography,
-      },
-      {
-        label: "WPM",
+        label: "Words per minute",
+        isMain: true,
         icon: IconGauge,
         value: Math.round(wpm),
-        description: wpmGoal !== undefined && (
-          <div className="stat-desc mt-1 flex flex-col gap-1">
-            <progress
-              className="progress progress-accent h-1"
-              value={Math.min(100, (wpm / wpmGoal) * 100)}
-              max={100}
-            />
-            <span className="text-base-content/50 text-xs">goal {wpmGoal}</span>
-          </div>
-        ),
+        description: wpmGoal !== undefined && <GoalProgress value={wpm} goal={wpmGoal} />,
       },
       {
         label: "Accuracy",
         icon: IconPercentage,
         value: `${Math.floor(accuracy)}%`,
         description: accuracyGoal !== undefined && (
-          <div className="stat-desc mt-1 flex flex-col gap-1">
-            <progress
-              className="progress progress-accent h-1"
-              value={Math.min(100, (accuracy / accuracyGoal) * 100)}
-              max={100}
-            />
-            <span className="text-base-content/50 text-xs">goal {accuracyGoal}%</span>
-          </div>
+          <GoalProgress value={accuracy} goal={accuracyGoal} unit="%" />
         ),
       },
       {
@@ -71,6 +52,11 @@ export const StatsCard: FC<IStatsCardProps> = ({
         value: errors.toLocaleString(),
         icon: IconAlertTriangle,
         color: "error",
+      },
+      {
+        label: "Words",
+        value: totalWords.toLocaleString(),
+        icon: IconTypography,
       },
     ]}
   />

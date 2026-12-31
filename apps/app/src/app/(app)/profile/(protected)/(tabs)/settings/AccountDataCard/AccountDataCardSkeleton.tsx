@@ -11,7 +11,7 @@ import { Card } from "@/components/Card";
 
 export const AccountDataCardSkeleton: FC = () => (
   <Card icon={IconUser} title="Account Data">
-    <p className="text-base-content/50 mb-3 text-sm">
+    <p className="text-base-content/65 mb-3 text-sm">
       Download your complete typing history and analytics.
     </p>
     <div className="join">

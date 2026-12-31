@@ -106,7 +106,7 @@ export const FeedbackButton: FC = () => {
         type="button"
         aria-label="Leave feedback"
         onClick={openDialog}
-        className="btn btn-primary btn-circle btn-lg fixed right-4 bottom-4 z-40 shadow-lg"
+        className="btn btn-circle bg-base-100 border-base-content/20 text-base-content fixed right-4 bottom-4 z-40"
       >
         <IconMessageCircle size={24} aria-hidden="true" />
       </button>
@@ -124,7 +124,7 @@ export const FeedbackButton: FC = () => {
 
           <h3 className="text-lg font-semibold">Leave feedback</h3>
 
-          <p className="text-base-content/50 mt-1 text-sm">
+          <p className="text-base-content/65 mt-1 text-sm">
             Found a bug, have a feature request, or just want to say hi? We read
             everything.
           </p>

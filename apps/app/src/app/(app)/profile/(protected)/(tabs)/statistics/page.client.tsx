@@ -71,8 +71,8 @@ export const CSRStatisticsPage: FC = () => {
   }, [dailyStats.data]);
   //#endregion
 
-  //#region Ngrams chart data
-  const ngramsChartData = useMemo(() => {
+  //#region Most frequent mistakes
+  const topNgrams = useMemo(() => {
     if (!dailyStats.data) return [];
 
     const aggregate: Record<string, TNgramEntry> = {};
@@ -86,10 +86,10 @@ export const CSRStatisticsPage: FC = () => {
     return Object.entries(aggregate)
       .filter(([, v]) => v.count > 0)
       .map(([key, v]) => ({
-        ngram: key.length === 2 ? `${key[0]}→${key[1]}` : key,
-        count: v.count,
+        ngram: key,
+        value: v.count,
       }))
-      .sort((a, b) => b.count - a.count)
+      .sort((a, b) => b.value - a.value)
       .slice(0, TOP_N_NGRAMS);
   }, [dailyStats.data]);
   //#endregion
@@ -196,14 +196,7 @@ export const CSRStatisticsPage: FC = () => {
   //#endregion
 
   return (
-    <div className="flex flex-col gap-4 py-4 lg:gap-8 lg:py-8">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
-        <GoalsCard />
-        <PreferencesCard />
-      </div>
-
-      <StreakCard />
-
+    <div className="flex flex-col gap-4 py-4 md:gap-5 md:py-5">
       <AggregateStatsCard
         loading={dailyStats.isPending}
         wpm={aggregateStats.wpm}
@@ -222,10 +215,10 @@ export const CSRStatisticsPage: FC = () => {
         />
       </ProgressCard>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
+      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
         <AggregateNgramsCard
           loading={dailyStats.isLoading}
-          chartData={ngramsChartData}
+          ngrams={topNgrams}
           periodLabel={PERIOD_LABEL[period]}
         />
         <SpeedVsAccuracyCard
@@ -235,6 +228,13 @@ export const CSRStatisticsPage: FC = () => {
           accuracyDomain={scatterData.accuracyDomain}
         />
       </div>
+
+      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+        <GoalsCard />
+        <PreferencesCard />
+      </div>
+
+      <StreakCard />
     </div>
   );
 };

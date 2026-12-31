@@ -19,7 +19,7 @@ export const Shortcuts: FC<IShortcutsProps> = ({ onClose }) => (
       <ul className="space-y-3">
         {SHORTCUTS.map(([key, label]) => (
           <li key={key} className="flex items-center justify-between">
-            <span className="text-base-content/50">{label}</span>
+            <span className="text-base-content/65">{label}</span>
             <kbd className="kbd kbd-sm">{key}</kbd>
           </li>
         ))}

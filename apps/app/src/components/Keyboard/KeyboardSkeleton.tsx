@@ -1,5 +1,5 @@
 import type { FC } from "react";
 
 export const KeyboardSkeleton: FC = () => (
-  <div className="skeleton mx-auto aspect-[14.5/5] w-full max-w-xl rounded-md" />
+  <div className="skeleton mx-auto aspect-[15.06/5.56] w-full max-w-2xl rounded-2xl" />
 );

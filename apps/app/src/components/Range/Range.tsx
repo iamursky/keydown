@@ -72,9 +72,9 @@ export const Range: FC<TRangeProps> = ({
             {valueSuffix}
           </span>
         )}
-        <input type="range" className="range range-accent range-xs w-full" {...props} />
+        <input type="range" className="slider w-full" {...props} />
       </div>
-      <div className="text-base-content/50 mt-1 flex justify-between px-0.5 text-xs">
+      <div className="text-base-content/65 mt-1 flex justify-between px-0.5 text-xs">
         <span>{minLabel}</span>
         <span>{maxLabel}</span>
       </div>

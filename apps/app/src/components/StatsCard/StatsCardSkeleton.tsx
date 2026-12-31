@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from "react";
+import type { FC } from "react";
 
 import {
   IconAlertTriangle,
@@ -7,32 +7,25 @@ import {
   IconTypography,
 } from "@tabler/icons-react";
 
+import { GoalProgressSkeleton } from "@/components/GoalProgress";
 import { Stats } from "@/components/Stats";
-
-const progressDescription: ReactNode = (
-  <div className="stat-desc mt-1 flex flex-col gap-1">
-    <progress className="progress progress-accent h-1" value={0} max={100} />
-    <span className="text-base-content/50">
-      goal <span className="skeleton text-transparent">100</span>
-    </span>
-  </div>
-);
 
 export const StatsCardSkeleton: FC = () => (
   <Stats
     loading
     stats={[
       {
-        label: "WPM",
+        label: "Words per minute",
+        isMain: true,
         icon: IconGauge,
         value: 40,
-        description: progressDescription,
+        description: <GoalProgressSkeleton />,
       },
       {
         label: "Accuracy",
         icon: IconPercentage,
         value: "98.8%",
-        description: progressDescription,
+        description: <GoalProgressSkeleton />,
       },
       {
         label: "Errors",

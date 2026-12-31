@@ -10,7 +10,7 @@ export interface IKeyboardKey {
   label: string;
   /** What the key types without and with Shift. */
   chars: string[];
-  role?: "shift" | "space";
+  role?: "shift" | "space" | "enter";
   /** The finger rests on this key. */
   isHome?: boolean;
   finger?: TFinger;
@@ -153,6 +153,25 @@ const STANDARD_EXTRA_KEYS: IKeyboardKey[] = [
     role: "space",
     finger: "thumb",
   },
+  {
+    id: "enter",
+    x: 12.75,
+    y: 2,
+    width: 1.75,
+    label: "enter",
+    chars: ["\n"],
+    role: "enter",
+    finger: "right little",
+  },
+  { id: "backspace", x: 13, y: 0, width: 1.5, label: "back", chars: [] },
+  { id: "tab", x: 0, y: 1, width: 1.5, label: "tab", chars: [] },
+  { id: "caps", x: 0, y: 2, width: 1.75, label: "caps", chars: [] },
+  { id: "ctrl-left", x: 0, y: 4, width: 1.25, label: "ctrl", chars: [] },
+  { id: "cmd-left", x: 1.25, y: 4, width: 1.25, label: "cmd", chars: [] },
+  { id: "alt-left", x: 2.5, y: 4, width: 1.25, label: "alt", chars: [] },
+  { id: "alt-right", x: 10, y: 4, width: 1.5, label: "alt", chars: [] },
+  { id: "cmd-right", x: 11.5, y: 4, width: 1.5, label: "cmd", chars: [] },
+  { id: "ctrl-right", x: 13, y: 4, width: 1.5, label: "ctrl", chars: [] },
 ];
 //#endregion
 
@@ -216,5 +235,23 @@ const SPLIT_EXTRA_KEYS: IKeyboardKey[] = [
     role: "space",
     finger: "thumb",
   },
+  {
+    id: "enter",
+    x: 8,
+    y: 4.6,
+    label: "enter",
+    chars: ["\n"],
+    role: "enter",
+    finger: "thumb",
+  },
+  { id: "tab", x: 0, y: 1.4, label: "tab", chars: [] },
+  { id: "escape", x: 0, y: 2.4, label: "esc", chars: [] },
+  { id: "ctrl-left", x: 0, y: 4.4, label: "ctrl", chars: [] },
+  { id: "alt-left", x: 2, y: 4.15, label: "alt", chars: [] },
+  { id: "cmd-left", x: 3, y: 4, label: "cmd", chars: [] },
+  { id: "backspace", x: 4, y: 4.15, label: "back", chars: [] },
+  { id: "delete", x: 9, y: 4.15, label: "del", chars: [] },
+  { id: "cmd-right", x: 10, y: 4, label: "cmd", chars: [] },
+  { id: "ctrl-right", x: 13, y: 4.4, label: "ctrl", chars: [] },
 ];
 //#endregion
