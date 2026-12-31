@@ -220,10 +220,10 @@ const FEATURE_GROUPS: IFeatureGroup[] = [
     features: [
       {
         name: "Split keyboard on the screen",
-        text: "Standard, split or Moonlander shape, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress.",
+        text: "Standard, split or the real shape of Moonlander, Voyager, ErgoDox EZ and Planck EZ, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress.",
       },
       {
-        name: "Connect your Moonlander or Voyager (beta)",
+        name: "Connect your ZSA keyboard (beta)",
         text: "See your own Oryx layout with all its layers, live. Works in Chrome and other browsers with WebHID.",
       },
     ],

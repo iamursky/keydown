@@ -14,7 +14,14 @@ export type TKeyboardLayout = z.infer<typeof KeyboardLayoutSchema>;
  * The keyboard on the screen: rows shifted like on a laptop, two halves of columns,
  * or a real model.
  */
-export const KeyboardShapeSchema = z.enum(["standard", "split", "moonlander"]);
+export const KeyboardShapeSchema = z.enum([
+  "standard",
+  "split",
+  "moonlander",
+  "voyager",
+  "ergodox-ez",
+  "planck-ez",
+]);
 
 export type TKeyboardShape = z.infer<typeof KeyboardShapeSchema>;
 
