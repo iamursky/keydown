@@ -11,12 +11,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBrandGithubFilled, IconBrandGoogleFilled } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { ApiFetchError } from "@/api/apiError";
 import { apiFetch } from "@/api/apiFetch";
 import { logError } from "@/utils/logError";
 import { notify } from "@/utils/notify";
+import { openAsNewUser } from "@/utils/openAsNewUser";
 import { sanitizeNextPath } from "@/utils/sanitizeNextPath";
 
 interface IInputs {
@@ -32,7 +32,6 @@ const schema = z.object({
 export const LoginForm: FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
   const next = sanitizeNextPath(searchParams.get("next"), "/train");
 
   const {
@@ -70,11 +69,7 @@ export const LoginForm: FC = () => {
         body: { email: data.email, password: data.password },
       });
 
-      /* Full cache clear: signing in over an existing session must not
-       * leak the previous account's cached queries (profile/stats keys
-       * are not uid-scoped). AuthProvider refetches /auth/me right away. */
-      queryClient.clear();
-      router.push(next);
+      openAsNewUser(next);
     } catch (error) {
       if (process.env.NODE_ENV !== "production") {
         console.log("Login error:", error instanceof Error ? error.message : error);

@@ -5,17 +5,17 @@ import type { FC } from "react";
 import type { SubmitHandler } from "react-hook-form";
 
 import { clsx } from "clsx";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBrandGithubFilled, IconBrandGoogleFilled } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { ApiFetchError } from "@/api/apiError";
 import { apiFetch } from "@/api/apiFetch";
 import { logError } from "@/utils/logError";
 import { notify } from "@/utils/notify";
+import { openAsNewUser } from "@/utils/openAsNewUser";
 import { sanitizeNextPath } from "@/utils/sanitizeNextPath";
 
 interface IInputs {
@@ -29,9 +29,7 @@ const schema = z.object({
 });
 
 export const RegisterForm: FC = () => {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
   const next = sanitizeNextPath(searchParams.get("next"), "/train");
 
   const {
@@ -54,10 +52,7 @@ export const RegisterForm: FC = () => {
         body: { email: data.email, password: data.password },
       });
 
-      /* Full cache clear: registering over an existing session must not
-       * leak the previous account's cached queries. */
-      queryClient.clear();
-      router.push(next);
+      openAsNewUser(next);
     } catch (error) {
       if (process.env.NODE_ENV !== "production") {
         console.log("Register error:", error instanceof Error ? error.message : error);
