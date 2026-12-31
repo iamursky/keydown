@@ -4,7 +4,6 @@ import type { IMenuItem } from "@/components/Menu";
 import type { ChangeEvent, FC } from "react";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   IconDownloadFilled,
@@ -12,7 +11,6 @@ import {
   IconTrash,
   IconUser,
 } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { ApiFetchError } from "@/api/apiError";
 import { useDeleteUser } from "@/api/deleteUser";
@@ -24,11 +22,10 @@ import { useAuth } from "@/contexts/auth";
 import { useServerState } from "@/hooks/useServerState";
 import { logError } from "@/utils/logError";
 import { notify } from "@/utils/notify";
+import { openAsNewUser } from "@/utils/openAsNewUser";
 
 export const AccountCard: FC = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const { user } = useAuth();
   const updateUser = useUpdateUser();
   const uploadAvatar = useUploadAvatar();
@@ -94,8 +91,7 @@ export const AccountCard: FC = () => {
         currentPassword: hasPassword ? currentPassword : undefined,
       });
 
-      queryClient.clear();
-      router.push("/profile/login");
+      openAsNewUser("/profile/login");
     } catch (error) {
       if (error instanceof ApiFetchError && error.code === "unauthorized") {
         return notify({
