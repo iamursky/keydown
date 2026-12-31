@@ -1,0 +1,72 @@
+import type { TZsaKey, TZsaLayout } from "@keydown/schemas";
+
+import { describe, expect, it } from "vitest";
+
+import { getZsaKeyIdsForChar, getZsaKeys } from "./zsaKeys";
+
+/* The right half of the Voyager starts at the key 26. */
+const KEY_A: [number, TZsaKey] = [13, { tap: { code: "KC_A" } }];
+const KEY_F: [number, TZsaKey] = [16, { tap: { code: "KC_F" } }];
+const KEY_J: [number, TZsaKey] = [39, { tap: { code: "KC_J" } }];
+const LAYER_KEY: [number, TZsaKey] = [
+  24,
+  { tap: { code: "KC_ENTER" }, hold: { code: "MO", layer: 1 } },
+];
+const SHIFT_KEY: [number, TZsaKey] = [51, { hold: { code: "KC_LEFT_SHIFT" } }];
+
+const LAYOUT = makeLayout(
+  [KEY_A, KEY_F, KEY_J, LAYER_KEY, SHIFT_KEY],
+  [
+    [13, { tap: { code: "KC_LCBR" } }],
+    [16, { tap: { code: "KC_1", modifiers: { leftShift: true } } }],
+    [39, { tap: { code: "KC_TRANSPARENT" } }],
+  ],
+);
+
+describe("getZsaKeys", () => {
+  it("knows the labels, the fingers and the home keys", () => {
+    const keys = getZsaKeys(LAYOUT, 0) ?? [];
+    const byLabel = (label: string) => keys.find((key) => key.label === label);
+
+    expect(byLabel("a")).toMatchObject({ finger: "left little", isHome: false });
+    expect(byLabel("f")).toMatchObject({ finger: "left index", isHome: true });
+    expect(byLabel("j")).toMatchObject({ finger: "right index", isHome: true });
+    expect(byLabel("shift")).toMatchObject({ finger: "thumb", role: "shift" });
+  });
+
+  it("shows the base layer through transparent keys", () => {
+    expect(getZsaKeys(LAYOUT, 1)?.[39].label).toBe("j");
+  });
+
+  it("does not draw keys that don't fit the keyboard", () => {
+    expect(getZsaKeys({ ...LAYOUT, geometry: "moonlander" }, 0)).toBeNull();
+    expect(getZsaKeys(LAYOUT, 7)).toBeNull();
+  });
+});
+
+describe("getZsaKeyIdsForChar", () => {
+  const idOf = (index: number) => getZsaKeys(LAYOUT, 0)?.[index].id;
+
+  it("finds keys, Shift and keys of other layers", () => {
+    expect(getZsaKeyIdsForChar(LAYOUT, 0, "a")).toEqual([idOf(13)]);
+    expect(getZsaKeyIdsForChar(LAYOUT, 0, "A")).toEqual([idOf(13), idOf(51)]);
+    expect(getZsaKeyIdsForChar(LAYOUT, 0, "{")).toEqual([idOf(13), idOf(24)]);
+    expect(getZsaKeyIdsForChar(LAYOUT, 1, "{")).toEqual([idOf(13)]);
+    expect(getZsaKeyIdsForChar(LAYOUT, 0, "!")).toEqual([idOf(16), idOf(24)]);
+    expect(getZsaKeyIdsForChar(LAYOUT, 0, "?")).toEqual([]);
+  });
+});
+
+function makeLayout(...layers: [number, TZsaKey][][]): TZsaLayout {
+  return {
+    title: "Test",
+    geometry: "voyager",
+    layers: layers.map((entries, i) => {
+      const keys: TZsaKey[] = Array.from({ length: 52 }, () => ({}));
+
+      for (const [index, key] of entries) keys[index] = key;
+
+      return { title: `Layer ${i}`, keys };
+    }),
+  };
+}

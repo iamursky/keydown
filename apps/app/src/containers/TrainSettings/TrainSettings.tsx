@@ -6,6 +6,7 @@ import { clsx } from "clsx";
 
 import { SESSION_LENGTHS } from "@/constants/profile";
 import { KeyboardLayoutSelect } from "@/containers/KeyboardLayoutSelect";
+import { useZsaKeyboard } from "@/contexts/zsaKeyboard";
 import { usePreferences } from "@/hooks/usePreferences";
 
 /** The settings people change between sessions, right above the text. */
@@ -21,6 +22,8 @@ export const TrainSettings: FC = () => {
     useSymbols,
     wordsPerSession,
   } = preferences;
+
+  const zsaKeyboard = useZsaKeyboard();
 
   const stopsOnTypo = errorMode === "stop";
 
@@ -98,7 +101,7 @@ export const TrainSettings: FC = () => {
         >
           Keyboard
         </SettingButton>
-        {showKeyboard && (
+        {showKeyboard && !zsaKeyboard.layout && (
           <SettingButton
             isActive={keyboardShape === "split"}
             title="Two halves with straight columns, like Moonlander or Ergodox"
@@ -112,6 +115,23 @@ export const TrainSettings: FC = () => {
           </SettingButton>
         )}
         {(showKeyboard || practiceMode === "learn") && <KeyboardLayoutSelect />}
+        {zsaKeyboard.isSupported && (
+          <SettingButton
+            isActive={zsaKeyboard.isConnected}
+            title={
+              zsaKeyboard.isConnected
+                ? "Disconnect the keyboard"
+                : "Connect a Moonlander or Voyager to see your own layout and layers"
+            }
+            onClick={async () => {
+              if (zsaKeyboard.isConnected) return zsaKeyboard.disconnect();
+              if (await zsaKeyboard.connect()) updatePreferences({ showKeyboard: true });
+            }}
+          >
+            {zsaKeyboard.layout?.title ??
+              (zsaKeyboard.isConnected ? "Connected" : "Connect ZSA")}
+          </SettingButton>
+        )}
       </div>
     </div>
   );

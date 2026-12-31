@@ -7,6 +7,8 @@ interface IKeyboardProps {
   keys: IKeyboardKey[];
   /** The keys to press now. */
   activeKeyIds?: string[];
+  /** The keys that are down, when the keyboard can tell. */
+  pressedKeyIds?: string[];
   /** Letters that are not open yet. */
   lockedLetters?: ReadonlySet<string>;
 }
@@ -15,10 +17,11 @@ interface IKeyboardProps {
 export const Keyboard: FC<IKeyboardProps> = ({
   keys,
   activeKeyIds = [],
+  pressedKeyIds = [],
   lockedLetters,
 }) => {
   const columns = Math.max(...keys.map(({ x, width = 1 }) => x + width));
-  const rows = Math.max(...keys.map(({ y }) => y + 1));
+  const rows = Math.max(...keys.map(({ y, height = 1 }) => y + height));
 
   return (
     <div
@@ -41,7 +44,10 @@ export const Keyboard: FC<IKeyboardProps> = ({
                 : lockedLetters?.has(key.chars[0])
                   ? "border-base-content/10 text-base-content/20"
                   : "border-base-content/30 text-base-content/70",
-              { "underline underline-offset-4": key.isHome },
+              {
+                "underline underline-offset-4": key.isHome,
+                "ring-primary ring-2": pressedKeyIds.includes(key.id),
+              },
             )}
           >
             {key.label}
@@ -53,7 +59,7 @@ export const Keyboard: FC<IKeyboardProps> = ({
 };
 
 function getKeyStyle(
-  { x, y, width = 1 }: IKeyboardKey,
+  { x, y, width = 1, height = 1 }: IKeyboardKey,
   columns: number,
   rows: number,
 ): CSSProperties {
@@ -61,6 +67,6 @@ function getKeyStyle(
     left: `${(x / columns) * 100}%`,
     top: `${(y / rows) * 100}%`,
     width: `${(width / columns) * 100}%`,
-    height: `${100 / rows}%`,
+    height: `${(height / rows) * 100}%`,
   };
 }

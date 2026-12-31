@@ -6,6 +6,7 @@ export interface IKeyboardKey {
   x: number;
   y: number;
   width?: number;
+  height?: number;
   label: string;
   /** What the key types without and with Shift. */
   chars: string[];
@@ -13,6 +14,8 @@ export interface IKeyboardKey {
   /** The finger rests on this key. */
   isHome?: boolean;
   finger?: TFinger;
+  /** The layer that the key switches to. */
+  layer?: number;
 }
 
 export type TFinger =
@@ -71,7 +74,8 @@ export function getKeysForChar(keys: IKeyboardKey[], char: string): IKeyboardKey
   if (key.chars[0] === char) return [key];
 
   const shiftSide = key.finger?.startsWith("left") ? "right little" : "left little";
-  const shift = keys.find(({ role, finger }) => role === "shift" && finger === shiftSide);
+  const shifts = keys.filter(({ role }) => role === "shift");
+  const shift = shifts.find(({ finger }) => finger === shiftSide) ?? shifts[0];
 
   return shift ? [key, shift] : [key];
 }
@@ -80,7 +84,7 @@ const SHIFTED = new Map(
   Array.from("`1234567890-=[]\\;',./", (char, i) => [char, '~!@#$%^&*()_+{}|:"<>?'[i]]),
 );
 
-function toShifted(char: string): string {
+export function toShifted(char: string): string {
   return SHIFTED.get(char) ?? char.toUpperCase();
 }
 

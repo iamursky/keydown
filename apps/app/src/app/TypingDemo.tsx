@@ -1,57 +1,59 @@
 "use client";
 
+import type { FC } from "react";
+
 import { useEffect, useState } from "react";
 
-export function TypingDemo() {
-  const [cur, setCur] = useState(true);
+import { Keyboard } from "@/components/Keyboard";
+import { LEARN_START_LETTERS, LETTER_ORDER } from "@/constants/learning";
+import { getKeyboardKeys, getKeysForChar } from "@/utils/keyboards";
+
+/** Learn mode that types by itself: the first letters and a split keyboard. */
+export const TypingDemo: FC = () => {
+  const [position, setPosition] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setCur((v) => !v), 530);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const id = setInterval(
+      () => setPosition((current) => (current + 1) % DEMO_TEXT.length),
+      KEY_INTERVAL_MS,
+    );
+
     return () => clearInterval(id);
   }, []);
 
+  const activeKeys = getKeysForChar(DEMO_KEYS, DEMO_TEXT[position]);
+
   return (
-    <div className="border-base-content/30 bg-base-300 mx-auto max-w-3xl overflow-hidden rounded-2xl border shadow-2xl shadow-black/30">
-      {/* topbar */}
-      <div className="border-base-content/30 text-base-content/50 flex items-center justify-between border-b px-5 py-3 text-xs">
-        <div className="flex gap-1.5">
-          <span className="bg-base-content/30 h-2.5 w-2.5 rounded-full" />
-          <span className="bg-base-content/30 h-2.5 w-2.5 rounded-full" />
-          <span className="bg-base-content/30 h-2.5 w-2.5 rounded-full" />
-        </div>
-        <span>session 04:12</span>
-      </div>
-
-      {/* text */}
-      <div className="min-h-30 px-7 py-8 text-lg leading-loose">
-        <span className="text-base-content/50">The system will </span>
-        <span className="text-error bg-error/10 rounded-sm px-0.5">th</span>
-        <span className="text-base-content/50">
-          en provide additional words containing{" "}
+    <div
+      aria-hidden="true"
+      className="border-base-content/30 bg-base-300 mx-auto max-w-3xl overflow-hidden rounded-2xl border px-4 py-8 shadow-2xl shadow-black/30 sm:px-8"
+    >
+      <p className="mb-8 text-center text-xl tracking-wide sm:text-3xl">
+        <span className="text-primary/35">{DEMO_TEXT.slice(0, position)}</span>
+        <span className="text-primary border-primary border-b-2">
+          {DEMO_TEXT[position] === " " ? "\u00a0" : DEMO_TEXT[position]}
         </span>
-        <span className="text-base-content border-primary border-b-2">th</span>
-        <span
-          className="bg-primary ml-px inline-block h-4.5 w-0.5 align-text-bottom transition-opacity duration-100"
-          style={{ opacity: cur ? 1 : 0 }}
-        />
-        <span className="text-base-content/30">
-          ose letter combinations until accuracy improves across each pattern
-        </span>
-      </div>
+        <span>{DEMO_TEXT.slice(position + 1)}</span>
+      </p>
 
-      {/* stats */}
-      <div className="border-base-content/30 flex flex-wrap gap-x-8 gap-y-2 border-t px-7 py-3.5 text-xs">
-        {[
-          ["wpm", "67"],
-          ["accuracy", "94.2%"],
-          ["weakest", "th · tion · ght"],
-        ].map(([l, v]) => (
-          <div key={l} className="flex items-center gap-2">
-            <span className="text-base-content/50">{l}</span>
-            <span className="text-primary font-semibold">{v}</span>
-          </div>
-        ))}
-      </div>
+      <Keyboard
+        keys={DEMO_KEYS}
+        activeKeyIds={activeKeys.map(({ id }) => id)}
+        lockedLetters={LOCKED_LETTERS}
+      />
+
+      <p className="text-base-content/50 mt-4 text-center text-xs">
+        {activeKeys.map(({ finger }) => finger).join(" + ")}
+      </p>
     </div>
   );
-}
+};
+
+/* Only the first six letters, like in the first session. */
+const DEMO_TEXT = "note into one tea neat";
+const KEY_INTERVAL_MS = 450;
+
+const DEMO_KEYS = getKeyboardKeys("qwerty", "split");
+const LOCKED_LETTERS = new Set(LETTER_ORDER.slice(LEARN_START_LETTERS));

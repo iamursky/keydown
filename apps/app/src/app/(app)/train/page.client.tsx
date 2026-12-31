@@ -15,6 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateStats } from "@/api/updateStats";
 import { HotkeyButton } from "@/components/HotkeyButton";
 import { LegalFooter } from "@/components/LegalFooter";
+import { LEARN_PARAM } from "@/constants/learning";
 import { queryKeys } from "@/constants/queryKeys";
 import { TRAIN_INPUT_ID } from "@/constants/train";
 import { LearningProgress } from "@/containers/LearningProgress";
@@ -48,9 +49,9 @@ export const CSRTrainerPage: FC = () => {
 
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
-  const { preferences } = usePreferences();
+  const { preferences, updatePreferences } = usePreferences();
   const { highlightErrors, practiceMode, showKeyboard, wordsPerSession } = preferences;
 
   const canFinish = totalWords >= wordsPerSession;
@@ -120,6 +121,18 @@ export const CSRTrainerPage: FC = () => {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [erase, eraseWord, typeText]);
+  //#endregion
+
+  //#region Links from other pages can turn on Learn
+  const updatePreferencesRef = useRefState(updatePreferences);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!new URLSearchParams(window.location.search).has(LEARN_PARAM)) return;
+
+    updatePreferencesRef.current({ practiceMode: "learn", showKeyboard: true });
+    router.replace("/train");
+  }, [loading, router, updatePreferencesRef]);
   //#endregion
 
   //#region Reset session on page load

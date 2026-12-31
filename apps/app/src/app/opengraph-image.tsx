@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "KeyDown: practice the keys you actually miss";
+export const alt = "KeyDown: learn your new keyboard or layout";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const KEYS = ["n", "i", "g", "h", "t"];
+const KEYS = ["e", "t", "a", "o", "i", "n"];
 
 /* The preview card that chats and social networks show for a shared link. */
 export default function OpenGraphImage() {
@@ -26,10 +26,9 @@ export default function OpenGraphImage() {
         <span style={{ color: "#9ca3af" }}>keydown.io</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", fontSize: 96 }}>
-        <span>Practice the keys</span>
+        <span>Learn your new</span>
         <div style={{ display: "flex" }}>
-          <span>you</span>
-          <span style={{ color: "#00bc7d", marginLeft: 26 }}>actually miss</span>
+          <span style={{ color: "#00bc7d" }}>keyboard or layout</span>
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center" }}>
@@ -52,7 +51,7 @@ export default function OpenGraphImage() {
           </div>
         ))}
         <span style={{ marginLeft: 22, fontSize: 34, color: "#9ca3af" }}>
-          Free adaptive typing trainer
+          Free typing trainer
         </span>
       </div>
     </div>,

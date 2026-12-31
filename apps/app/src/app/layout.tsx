@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "KeyDown",
   description:
-    "Adaptive typing trainer that analyzes your mistakes and generates text targeting your weak spots. Built on real English word frequency data.",
+    "Free typing trainer for a new keyboard or layout. Letters open one by one, and the text adapts to your mistakes.",
   openGraph: { siteName: "KeyDown", type: "website" },
   twitter: { card: "summary_large_image" },
 };
