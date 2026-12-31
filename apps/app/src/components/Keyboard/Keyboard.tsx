@@ -43,8 +43,8 @@ export const Keyboard: FC<IKeyboardProps> = ({
   maxHeight,
   children,
 }) => {
-  const columns = Math.max(...keys.map(({ x, width = 1 }) => x + width));
-  const rows = Math.max(...keys.map(({ y, height = 1 }) => y + height));
+  const columns = Math.max(...keys.map((key) => getFarCorner(key).x));
+  const rows = Math.max(...keys.map((key) => getFarCorner(key).y));
 
   const maxMistakes = Math.max(1, ...Object.values(mistakes ?? {}).map((n) => n ?? 0));
 
@@ -83,6 +83,8 @@ export const Keyboard: FC<IKeyboardProps> = ({
                   top: toUnits(key.y + KEY_GAP),
                   width: toUnits((key.width ?? 1) - 2 * KEY_GAP),
                   height: toUnits((key.height ?? 1) - 2 * KEY_GAP),
+                  transform: key.turn ? `rotate(${key.turn}deg)` : undefined,
+                  clipPath: key.isPeaked ? PEAKED_OUTLINE : undefined,
                 }}
               >
                 <KeyLegend {...key} />
@@ -127,7 +129,7 @@ const KeyLegend: FC<IKeyboardKey> = ({ label, chars }) => {
 
   return (
     <span
-      className="max-w-full overflow-hidden whitespace-nowrap"
+      className="max-w-full overflow-x-clip whitespace-nowrap"
       style={{ fontSize: toUnits(label.length > 1 ? 0.23 : 0.36) }}
     >
       {isLetter(label) ? label.toUpperCase() : label}
@@ -163,6 +165,27 @@ const HomeMark: FC = () => (
 
 /* In key widths. */
 const KEY_GAP = 0.04;
+
+/* A house with a low roof and slightly blunt corners. */
+const PEAKED_OUTLINE =
+  "polygon(0 100%, 0 47%, 2% 43%, 47% 2%, 50% 0.5%, 53% 2%, 98% 43%, 100% 47%, 100% 100%)";
+
+interface ICorner {
+  x: number;
+  y: number;
+}
+
+/** How far right and down the key goes, also when it is turned. */
+function getFarCorner({ x, y, width = 1, height = 1, turn = 0 }: IKeyboardKey): ICorner {
+  const angle = (turn * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+
+  return {
+    x: x + (width + width * cos + height * sin) / 2,
+    y: y + (height + width * sin + height * cos) / 2,
+  };
+}
 
 function getUnitStyle(columns: number): CSSProperties {
   return { "--key-unit": `calc(100cqw / ${columns})` } as CSSProperties;

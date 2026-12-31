@@ -220,7 +220,7 @@ const FEATURE_GROUPS: IFeatureGroup[] = [
     features: [
       {
         name: "Split keyboard on the screen",
-        text: "Standard or split shape, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress.",
+        text: "Standard, split or Moonlander shape, for QWERTY, Colemak, Colemak-DH, Dvorak and Workman. Each layout keeps its own progress.",
       },
       {
         name: "Connect your Moonlander or Voyager (beta)",

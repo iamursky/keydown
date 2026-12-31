@@ -17,13 +17,14 @@ import {
 import { useZsaLayout } from "@/api/getZsaLayout";
 import { ZSA_PRODUCTS, ZSA_USAGE, ZSA_USAGE_PAGE, ZSA_VENDOR_ID } from "@/constants/zsa";
 import { notify } from "@/utils/notify";
+import { getSavedZsaLayoutId, saveZsaLayoutId } from "@/utils/zsaLayoutId";
 import { parseZsaReport, ZSA_HELLO_REPORTS } from "@/utils/zsaReports";
 
 interface IZsaKeyboardContext {
   /** False in browsers without WebHID: Safari, Firefox and phones. */
   isSupported: boolean;
   isConnected: boolean;
-  /** Null until the layout is loaded. */
+  /** Null until the layout is loaded. Stays when the keyboard is unplugged. */
   layout: TZsaLayout | null;
   /** The layer that is on now. */
   layer: number;
@@ -31,6 +32,7 @@ interface IZsaKeyboardContext {
 
   /** Lets the user pick the keyboard. Returns whether it is connected. */
   connect: () => Promise<boolean>;
+  /** Also forgets the layout. */
   disconnect: () => Promise<void>;
 }
 
@@ -75,6 +77,8 @@ export const ZsaKeyboardProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const disconnect = useCallback(async () => {
     setDevice(null);
+    setLayoutId(null);
+    saveZsaLayoutId(null);
 
     /* Without this the keyboard would connect again on the next visit. */
     await device?.forget();
@@ -86,6 +90,9 @@ export const ZsaKeyboardProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const findKnown = async () => {
       const devices = await navigator.hid.getDevices();
+
+      /* The keyboard itself may be unplugged or busy with Keymapp. */
+      setLayoutId((current) => current ?? getSavedZsaLayoutId());
 
       setDevice((current) => current ?? devices.find(isZsaKeyboard) ?? null);
     };
@@ -123,12 +130,16 @@ export const ZsaKeyboardProvider: FC<PropsWithChildren> = ({ children }) => {
       const event = parseZsaReport(data);
 
       switch (event?.type) {
-        case "firmware":
-          return setLayoutId({
+        case "firmware": {
+          const id = {
             geometry,
             layoutId: event.layoutId,
             revisionId: event.revisionId,
-          });
+          };
+
+          setLayoutId(id);
+          return saveZsaLayoutId(id);
+        }
         case "layer":
           return setLayer(event.layer);
         case "keyDown":
@@ -161,7 +172,6 @@ export const ZsaKeyboardProvider: FC<PropsWithChildren> = ({ children }) => {
     return () => {
       isActive = false;
       device.removeEventListener("inputreport", handleReport);
-      setLayoutId(null);
       setLayer(0);
       setPressedKeyIds([]);
       void device.close();
