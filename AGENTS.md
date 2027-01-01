@@ -46,9 +46,9 @@ The common rules at the end of this file come from [Whiskers](https://github.com
 - **The API** is NestJS and stays so. The browser calls it at the same-origin `/api/*`; there is no `api.keydown.io` and no `app.keydown.io`.
 - **There is no Figma file.** Design decisions are in [design/taste.md](design/taste.md).
 
-Interface and text follow [design/taste.md](design/taste.md). Run `pnpm design:check` before handing in an interface change; for the open page run `npx --yes -p playwright -p @eternity-cat/whiskers@1.15.3 whiskers render <url>`. Do not edit the Whiskers block, `.agents/skills`, `.codex` or `.githooks` by hand: `whiskers sync` writes them.
+Interface and text follow [design/taste.md](design/taste.md). Run `pnpm design:check` before handing in an interface change; for the open page run `npx --yes -p playwright -p @eternity-cat/whiskers@1.18.0 whiskers render <url>`. Do not edit the Whiskers block, `.agents/skills`, `.codex` or `.githooks` by hand: `whiskers sync` writes them.
 
-<!-- BEGIN:whiskers v1.15.3. Generated from project.json by `whiskers sync`; do not edit. -->
+<!-- BEGIN:whiskers v1.18.0. Generated from project.json by `whiskers sync`; do not edit. -->
 
 ## Common rules
 
@@ -79,7 +79,22 @@ The web server has little memory and does no heavy work. Smaller copies of pictu
 
 The client Firebase SDK is used for one service only, Google Analytics: on the site, in the web app, in the mobile apps and on macOS. It does not exist for Windows: that app sends its events to the API, and the API passes them to Google Analytics through the Measurement Protocol, with the `api_secret` from Secret Manager. No Crashlytics and no Performance, that is the job of Sentry, and no other analytics. One exception: Android also has Firebase Cloud Messaging, only to receive push notifications; the app gives its token to the API, and the API sends them. On iOS the app gives the API its APNs token, without the Messaging SDK. Everything else (Authentication, Firestore, Storage and the rest) is used only by the API, through the Admin SDK (`firebase.google.com/go/v4`); clients call `api.project.com`. The security rules of Firestore and Storage deny everything to clients.
 
-Sign-up, sign-in, sign-out, password reset and token refresh are API calls. What the Admin SDK cannot do, such as checking a password, the API does through the Identity Toolkit REST API. For Google and Apple the client gets the provider's own token and sends it to the API. The web keeps the session in an `HttpOnly` cookie, apps keep it in Keychain or Keystore. Firebase sees all sign-ins coming from the API, so the API itself limits the attempts. Large files go to and from Storage by short-lived signed links that the API gives out.
+Large files go to and from Storage by short-lived signed links that the API gives out.
+
+### The same sign-in in every product
+
+Every product with accounts keeps them in Firebase Authentication, and only the API talks to it. No own table of passwords and no other sign-in service. What the Admin SDK cannot do, such as checking a password, the API does through the Identity Toolkit REST API.
+
+- **Three ways in:** email with password, Google and Apple, the same on the web, in the apps and on the page where an AI app connects to the MCP server. It is one account everywhere, and one account for one email address. If the address already signs in another way, say so and do not make a second account.
+- **All of it is API calls:** sign-up, sign-in, refresh, sign-out, password reset. Phones get the Google or Apple token from the system window and send it to the API. In a browser the API runs the redirect to Google or Apple itself and gives back a one-time code, never tokens in an address. No sign-in pages of Firebase.
+- **Tokens:** on the web the server of the web app keeps them in `HttpOnly` cookies, and scripts on the page never see them. Apps keep them in Keychain or Keystore, Windows in its own protected storage.
+- **Each sign-in is a session in the database**, and the API checks it on every call, so "Sign out" on another device works at once. The account page lists the sessions. A new password by reset ends all of them.
+- **An address that is not confirmed** does not stop the first sign-in, but it gives no access by email: no invitations and no operator rights.
+- **Sign-in and password reset do not tell** if an address has an account. Firebase sees all calls coming from the API, so the API itself limits the attempts.
+- **A new password, a new address and two-step verification ask for the current password again**, and the person gets an email about the change. If the product has two-step verification, it is the API's own, not the one of Firebase.
+- After the sign-in the person is on the page they asked for.
+
+How to build it, and how to move a live product without losing accounts, is in `sign-in.md` of the skill `new`. Emails follow the rule `emails`, addresses the rule `domains`.
 
 ### Errors and speed go to Sentry
 
@@ -120,6 +135,18 @@ A server that already sends in two steps, with `prepare_email` and `send_email`,
 **Log:** in the database, one row for each recipient: who sent it, to whom, when, the subject and the result, without the text. Addresses and subjects do not go to the service logs or to Sentry.
 
 The other tools depend on the project: what the owner needs to see and do. How to build it is in `admin-mcp.md` of the skill `new`. A project that does not need this server has an exception with the owner's reason in its own `project.json`.
+
+### One MCP connection works with several workspaces
+
+A workspace here is whatever keeps data apart for one person in the product: a client, a project, a blog, a team. If one person can have several, one connection to the MCP server works with several of them, because an AI app may refuse to add a server with the same address twice.
+
+- **The person chooses the workspaces** on the page where they allow the connection: a checkbox for each one and "Use all". The connection sees only the chosen ones. To add another, the person connects again.
+- **With several workspaces every tool that works inside one has a required parameter for it**, with the same name in all tools. There is no "current workspace" and no default, so a change cannot land in the wrong one. A change that was proposed in one workspace is applied only there.
+- **A tool lists the workspaces** of the connection, with what is available in each and the level of access. The instructions of the server say: if it is not clear which workspace the person means, ask, do not guess.
+- **The server checks the workspace on every call**: it is one of the chosen ones, and the person still has access to it.
+- **Older connections, and connections with one workspace, work as before**, without the parameter.
+
+How to build it is in `mcp-workspaces.md` of the skill `new`.
 
 ### A Firebase API key can do only its job
 
@@ -230,6 +257,8 @@ Use the simplest tool that can do it. Web: CSS, `<ViewTransition>` of React, scr
 ### The same `docs/` in every project
 
 Start from `docs/index.md`. The root of `docs/` holds only `index.md`, `architecture.md`, `development.md`, `release.md`, `decisions.md` and `handoff.md`. Everything else goes into a folder: `features/` (one file per feature, listed in `features/index.md`), `guides/`, `runbooks/`, `design/`, `business/`, `marketing/`, `legal/`, `releases/` (release notes), `archive/`. Update the feature file and its status in the same change as the code. Decisions go to `decisions.md` with the date and the reason; state, blockers and the next step go to `handoff.md`.
+
+Use the `whiskers-plan` skill to turn a new product idea or a substantial feature into acceptance scenarios and tasks. A small change can use a short plan in the existing feature file.
 
 ### Keys are made by the agent and never get into the repository
 
