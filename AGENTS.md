@@ -46,9 +46,9 @@ The common rules at the end of this file come from [Whiskers](https://github.com
 - **The API** is NestJS and stays so. The browser calls it at the same-origin `/api/*`; there is no `api.keydown.io` and no `app.keydown.io`.
 - **There is no Figma file.** Design decisions are in [design/taste.md](design/taste.md).
 
-Interface and text follow [design/taste.md](design/taste.md). Run `pnpm design:check` before handing in an interface change; for the open page run `npx --yes -p playwright -p @eternity-cat/whiskers@1.18.0 whiskers render <url>`. Do not edit the Whiskers block, `.agents/skills`, `.codex` or `.githooks` by hand: `whiskers sync` writes them.
+Interface and text follow [design/taste.md](design/taste.md). Run `pnpm design:check` before handing in an interface change; for the open page run `npx --yes -p playwright -p @eternity-cat/whiskers@1.19.0 whiskers render <url>`. Do not edit the Whiskers block, `.agents/skills`, `.codex` or `.githooks` by hand: `whiskers sync` writes them.
 
-<!-- BEGIN:whiskers v1.18.0. Generated from project.json by `whiskers sync`; do not edit. -->
+<!-- BEGIN:whiskers v1.19.0. Generated from project.json by `whiskers sync`; do not edit. -->
 
 ## Common rules
 
@@ -239,6 +239,10 @@ Order of work: change the mockup in Figma, get the owner's approval, then write 
 ### No templated design
 
 Every project has a taste file, `design/taste.md` and `design/taste.json`, made with the `taste-init` skill. Interface and text follow it. Before handing in an interface change, use the `design` skill and run `design:check` if the project has web code; for text use `copy` (rule `writing`), for a review `critique`, for animation, 3D and video `motion`. Codex finds these skills in `.agents/skills/`. Run the detector only as `@eternity-cat/whiskers`: the npm package named `whiskers` is someone else's. Only a person adds exceptions to `design/taste.json`.
+
+### Text field labels sit on the top border
+
+Place the visible label across the top border of each outlined text field, including multiline fields. Leave a gap in the stroke behind the label. Keep the label there in every state and give the field that label as its accessible name.
 
 ### Every text is written for its reader
 
