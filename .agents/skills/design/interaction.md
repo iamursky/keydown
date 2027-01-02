@@ -28,6 +28,7 @@ What a person feels between a press and a result. It is the same for sites, web 
 
 ## Forms
 
+- Place the label of an outlined text field across its top border, with a gap in the stroke behind the label. Keep it there when the field is empty, focused or filled, and when it shows an error. On the web associate it with the field using `<label>`. A placeholder can show an example. Review this on the screen as well as with `whiskers render` (WH-U12).
 - No error while a person fills a field in for the first time. Check everything on submit, show the errors at the fields, move the focus to the first one. The submit button is never gray without a reason.
 - Accept what people paste: spaces, dashes, a country code. Clean it in code.
 - A passkey is offered first to whoever has one. A one-time code is one field with `autocomplete="one-time-code"`.

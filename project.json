@@ -1,5 +1,5 @@
 {
-  "whiskers": "1.18.0",
+  "whiskers": "1.19.0",
   "adopted": false,
   "name": "keydown",
   "summary": "Typing trainer for people who learn a new keyboard or layout. It adapts to the keys they miss.",
